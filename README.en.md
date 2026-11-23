@@ -1,6 +1,9 @@
 <div align="center">
 
-![Math Modeling Helper](assets/banner.en.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/banner.en.png">
+  <img src="assets/banner.en.png" alt="Math Modeling Helper">
+</picture>
 
 # Math Modeling Helper
 
@@ -86,7 +89,10 @@ Once the skill is installed in your AI IDE, finish a modeling task in three step
 
 ## Workflow
 
-![Eight-stage closed-loop workflow](assets/workflow.en.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/workflow.en.png">
+  <img src="assets/workflow.en.png" alt="Eight-stage closed-loop workflow">
+</picture>
 
 Classify before executing: **Tier A · full modeling** (default, from problem input to final paper) runs the eight stages below (Stages 0–7); **Tier B · single service** (algorithm advice / per-question code / paper polishing) runs only the matching subset — no forced full environment check, workspace setup, or paper scoring (rules and subsets: see the "工作流分级" section in SKILL.md).
 
@@ -200,7 +206,10 @@ The library answers *what is available*; the three disciplines below answer *wha
 
 ## Visualization Standards
 
-![Four gates per figure](assets/gates.en.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/gates.en.png">
+  <img src="assets/gates.en.png" alt="Four gates per figure">
+</picture>
 
 ![Built-in template gallery](assets/gallery.en.png)
 
@@ -249,7 +258,7 @@ Problem_X_short_name/
 | `SKILL.md` | Skill core: tiered workflow and eight stages (0–7), algorithm library with misuse red lines, baseline and compute-budget rules, code templates, paper-writing & body-language standards, visualization & layout standards, web research & reference verification, quality checklist, and 0–100 scoring system |
 | `README.md` | Chinese documentation |
 | `README.en.md` | English documentation (this file) |
-| `assets/` | README images: banner, eight-stage workflow, four-gate explainer, template gallery (chart examples generated with the skill's style module; `.en` variants for this file) |
+| `assets/` | README images: banner, eight-stage workflow, four-gate explainer, template gallery (`*.en.png` for this file, `dark/` for dark theme; chart examples generated with the skill's style module) |
 | `LICENSE` | MIT License |
 
 ## Changelog

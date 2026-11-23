@@ -1,6 +1,9 @@
 <div align="center">
 
-![Math Modeling Helper](assets/banner.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/banner.png">
+  <img src="assets/banner.png" alt="Math Modeling Helper">
+</picture>
 
 # 数学建模竞赛辅助技能
 
@@ -86,7 +89,10 @@ Copy-Item SKILL.md "$HOME\.claude\skills\math-modeling-helper\SKILL.md"
 
 ## 工作流程
 
-![八阶段闭环工作流](assets/workflow.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/workflow.png">
+  <img src="assets/workflow.png" alt="八阶段闭环工作流">
+</picture>
 
 先判级再执行：**A · 完整建模**（默认，赛题输入到论文定稿）走下列八阶段全流程（阶段零～七）；**B · 单项服务**（算法咨询 / 指定小问代码 / 论文润色）只执行对应阶段子集，不强制环境全检、建目录与论文评分（判级规则与子集见 SKILL.md「工作流分级」）。
 
@@ -200,7 +206,10 @@ python -c "import importlib.util as u; [print('MISSING:', m) for m in ['numpy','
 
 ## 可视化规范
 
-![出图四关](assets/gates.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/gates.png">
+  <img src="assets/gates.png" alt="出图四关">
+</picture>
 
 ![内置模板画廊](assets/gallery.png)
 
@@ -249,7 +258,7 @@ python -c "import importlib.util as u; [print('MISSING:', m) for m in ['numpy','
 | `SKILL.md` | 技能核心：工作流分级与八阶段流程（阶段零～七）、算法库与误用红线、基线对照与算力预算、代码模板、论文写作与正文语言规范、可视化与排版规范、联网检索与参考文献查证、论文质量自检与百分制评分体系 |
 | `README.md` | 中文说明文档（本文件） |
 | `README.en.md` | 英文说明文档 |
-| `assets/` | README 配图：标题图、八阶段工作流、出图四关、模板画廊（图表示例由技能样式模块生成） |
+| `assets/` | README 配图：标题图、八阶段工作流、出图四关、模板画廊；`dark/` 为深色主题版（图表示例由技能样式模块生成） |
 | `LICENSE` | MIT 许可证 |
 
 ## 更新日志
