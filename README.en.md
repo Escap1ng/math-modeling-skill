@@ -7,11 +7,11 @@
 
 # Math Modeling Helper
 
-**Math modeling contest assistant · V3.3.0**
+**Math modeling contest assistant · V3.4.0**
 
 Problem analysis · Algorithm selection · Code implementation · Paper polishing — an end-to-end AI modeling skill from problem input to final paper
 
-![Version](https://img.shields.io/badge/version-V3.3.0-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/version-V3.4.0-2563eb?style=flat-square)
 ![License](https://img.shields.io/github/license/Escap1ng/math-modeling-skill?color=16a34a&style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Escap1ng/math-modeling-skill?color=f59e0b&style=flat-square)
 ![Last Commit](https://img.shields.io/github/last-commit/Escap1ng/math-modeling-skill?color=64748b&style=flat-square)
@@ -264,7 +264,25 @@ Problem_X_short_name/
 ## Changelog
 
 <details>
-<summary><b>V3.3.0</b> (current · click to expand)</summary>
+<summary><b>V3.4.0</b> (current · click to expand)</summary>
+
+**Added (final-question methodology)**
+
+- **"Problem progression & final-question methodology"**: the quick-reference progression table expands into a four-step playbook — prior-answer reuse checks (artifacts limited to information visible at decision time, no hindsight ground truth; small examples / counterexamples first) → an eight-category decision table for new requirements (resource allocation / uncertainty / multi-objective trade-offs / dynamic online / scenario analysis / predict-then-optimize / parameter inversion / game-theoretic decisions, each with a modeling starting point, improvements worth considering, and decision evidence) → a hand-computable criterion → improvement acceptance rules
+- **Minimal predict-then-optimize criterion**: capacity 100, true demand 102, forecasts 99 vs 105 — equal absolute error of 3 but different feasibility; confirm the violation-vs-recourse convention from the problem statement before reaching for quantile forecasts or decision losses
+- **Acceptance discipline**: re-run before/after plans on the same problem, inputs, and evaluation budget; state when to use the new plan, when to keep the prior one, and which input change flips the decision
+- New method names (conformal prediction, DRO, CVaR, SPO+, rolling horizon) serve as search anchors only — sources and applicability must be verified online per chapter 6 before use; existing methods cross-reference chapters 1/3 instead of duplicating formulas
+
+**Docs**
+
+- README layout modernized: banner, workflow, and four-gate visuals redrawn; dark-theme diagram variants added with automatic system-theme switching (Chinese and English in sync)
+- English README synced to the full V3.3.0 content with English asset images
+- SKILL.md trigger description adds contest names and English keywords; Tier A execution range corrected to Stage 0 → Stage 7
+
+</details>
+
+<details>
+<summary><b>V3.3.0</b> (click to expand)</summary>
 
 **Added (merging academic-figure-skill, Apache-2.0 — methods internalized + curated templates)**
 

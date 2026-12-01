@@ -7,11 +7,11 @@
 
 # 数学建模竞赛辅助技能
 
-**Math Modeling Helper · V3.3.0**
+**Math Modeling Helper · V3.4.0**
 
 赛题分析 · 算法优选 · 代码实现 · 论文润色 —— 从赛题输入到论文定稿的一站式 AI 建模技能
 
-![Version](https://img.shields.io/badge/版本-V3.3.0-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/版本-V3.4.0-2563eb?style=flat-square)
 ![License](https://img.shields.io/github/license/Escap1ng/math-modeling-skill?label=许可证&color=16a34a&style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Escap1ng/math-modeling-skill?label=Stars&color=f59e0b&style=flat-square)
 ![Last Commit](https://img.shields.io/github/last-commit/Escap1ng/math-modeling-skill?label=最近提交&color=64748b&style=flat-square)
@@ -264,7 +264,25 @@ python -c "import importlib.util as u; [print('MISSING:', m) for m in ['numpy','
 ## 更新日志
 
 <details>
-<summary><b>V3.3.0</b>（当前版本 · 点击展开）</summary>
+<summary><b>V3.4.0</b>（当前版本 · 点击展开）</summary>
+
+**新增（最后一问方法论）**
+
+- **「问题递进与最后一问方法论」**：快速参考「问题递进关系」扩为四步法——前问结果复用核对（产物口径限决策时点可见信息，禁事后真值；小例子/反例先推）→ 8 类新增要求决策表（资源配置 / 不确定性 / 多目标权衡 / 动态在线 / 情景推演 / 预测联动 / 参数反演 / 博弈决策，每类给建模起点、值得考虑的改进与决策证据）→ 纸面手算判据 → 改进取舍判定
+- **预测联动最小判据**：容量 100、真实需求 102、两份预测 99/105 绝对误差同为 3 但可行性不同；违约与补救两种口径先从题面确认，再决定是否上分位数预测或决策损失
+- **取舍判定纪律**：改动前后方案同题、同输入、同评估预算回代；结论写清何时用新方案、何时沿用前问方案、哪项输入变化会翻转决定
+- 保形预测、DRO、CVaR、SPO+、滚动时域等新方法名仅供检索定位，出处与适用条件按第6章联网核实后方可引用；已有方法交叉指回第1/3章，不重复列式
+
+**文档**
+
+- README 版式现代化：标题图、工作流、出图四关等视觉资产重绘，新增深色版示意图并随系统主题自动切换（中英双语同步）
+- 英文 README 同步至 V3.3.0 全部内容并配英文资产图
+- SKILL.md 触发描述补充赛事名与英文关键词；A 级执行范围修正为阶段零 → 阶段七
+
+</details>
+
+<details>
+<summary><b>V3.3.0</b>（点击展开）</summary>
 
 **新增（融合 academic-figure-skill，Apache-2.0，方法内化 + 精选模板）**
 
