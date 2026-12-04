@@ -1475,7 +1475,8 @@ def paired_box(before, after, path, labels=('前', '后'), ylabel='指标值',
 def scatter_marginal(x, y, path, groups=None, xlabel='变量 X', ylabel='变量 Y',
                      title='两变量关系与边际分布', fit=True):
     """散点+两侧边际密度（回归诊断/相关性论证）：主图散点 α0.5、可选线性拟合
-    （主角蓝虚线 + r/p 标注），上/右边缘按组核密度填充；groups 为分组标签数组。
+    （主角蓝虚线 + r/p 标注），上/右边缘按组核密度填充；groups 为分组标签数组或列表，
+    随缺失观测同步剔除。
     门禁：|Pearson r| < 0.15 时告警建议改画分布图；组内 n<5 不画 KDE（防假分布）。
     返回 {'r','p','n'} 供正文引用。"""
     x, y = np.asarray(x, float), np.asarray(y, float)
@@ -1492,6 +1493,8 @@ def scatter_marginal(x, y, path, groups=None, xlabel='变量 X', ylabel='变量 
     axy = fig.add_subplot(gs[1, 1], sharey=ax)
     if groups is None:
         groups = np.full(len(x), '全部样本')
+    else:
+        groups = np.asarray(groups)[m]      # 标签与观测用同一掩码剔除，保持等长
     names = list(dict.fromkeys(groups))
     xs = np.linspace(x.min(), x.max(), 300)
     ys = np.linspace(y.min(), y.max(), 300)
