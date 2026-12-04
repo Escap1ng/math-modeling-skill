@@ -7,11 +7,11 @@
 
 # Math Modeling Helper
 
-**Math modeling contest assistant · V3.4.0**
+**Math modeling contest assistant · V3.4.1**
 
 Problem analysis · Algorithm selection · Code implementation · Paper polishing — an end-to-end AI modeling skill from problem input to final paper
 
-![Version](https://img.shields.io/badge/version-V3.4.0-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/version-V3.4.1-2563eb?style=flat-square)
 ![License](https://img.shields.io/github/license/Escap1ng/math-modeling-skill?color=16a34a&style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Escap1ng/math-modeling-skill?color=f59e0b&style=flat-square)
 ![Last Commit](https://img.shields.io/github/last-commit/Escap1ng/math-modeling-skill?color=64748b&style=flat-square)
@@ -44,6 +44,7 @@ An end-to-end AI skill for mathematical modeling contests: **problem understandi
 | Dual-format paper | PDF and Word in one run — most comparable setups deliver only a single Markdown or PDF alone |
 | Curated algorithm library | High-frequency and frontier methods, incl. time-series foundation models and uncertainty quantification — see [Algorithm Library](#algorithm-library) |
 | Misuse guards & baselines | 11 algorithm-misuse red lines + per-type minimum baselines + tuning/compute budget — see [Algorithm Library](#algorithm-library) |
+| Final-question methodology | Prior-answer reuse checks → an eight-category decision table for new requirements → hand-computable criteria → improvement acceptance rules, keeping multi-question progression on track |
 | Publication-grade figures | Nature three-role palette and a unified style module — see [Visualization Standards](#visualization-standards) |
 | Award-level formatting | Award-paper layout with anonymity compliance — see [Paper & Formatting Standards](#paper--formatting-standards) |
 | Traceable research | Web research across background, methods, open-source code, and references, with a search log and a citation verification ledger |
@@ -264,7 +265,20 @@ Problem_X_short_name/
 ## Changelog
 
 <details>
-<summary><b>V3.4.0</b> (current · click to expand)</summary>
+<summary><b>V3.4.1</b> (current · click to expand)</summary>
+
+**Fixed**
+
+- **Marginal-density scatter template `scatter_marginal`**: group labels are now filtered with the same finite-value mask as the observations, fixing the `IndexError` caused by label/observation length mismatch when missing observations (NaN) are dropped; list-typed group labels are also supported (list comparison previously failed). Verified by running the template on four cases: complete observations, NaN + array labels, NaN + list labels, and NaN + no labels
+
+**Docs**
+
+- Highlights table adds a "Final-question methodology" row (Chinese and English in sync, completing the item deferred in V3.4.0)
+
+</details>
+
+<details>
+<summary><b>V3.4.0</b> (click to expand)</summary>
 
 **Added (final-question methodology)**
 

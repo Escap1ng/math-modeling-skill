@@ -7,11 +7,11 @@
 
 # 数学建模竞赛辅助技能
 
-**Math Modeling Helper · V3.4.0**
+**Math Modeling Helper · V3.4.1**
 
 赛题分析 · 算法优选 · 代码实现 · 论文润色 —— 从赛题输入到论文定稿的一站式 AI 建模技能
 
-![Version](https://img.shields.io/badge/版本-V3.4.0-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/版本-V3.4.1-2563eb?style=flat-square)
 ![License](https://img.shields.io/github/license/Escap1ng/math-modeling-skill?label=许可证&color=16a34a&style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Escap1ng/math-modeling-skill?label=Stars&color=f59e0b&style=flat-square)
 ![Last Commit](https://img.shields.io/github/last-commit/Escap1ng/math-modeling-skill?label=最近提交&color=64748b&style=flat-square)
@@ -44,6 +44,7 @@
 | 双格式论文交付 | PDF 与 Word 一次同出 —— 多数方案只给单一 Markdown 或仅 PDF |
 | 精选算法库 | 高频 + 前沿方法速查，含时序基础模型与不确定性量化，见[算法库](#算法库) |
 | 误用防护与基线 | 11 条算法误用红线 + 分题型最低基线清单 + 调参算力预算，见[算法库](#算法库) |
+| 最后一问方法论 | 前问结果复用核对 → 8 类新增要求决策表 → 纸面手算判据 → 改进取舍判定，多问递进不跑偏 |
 | 出版级可视化 | Nature 三色职责配色与统一样式模块，见[可视化规范](#可视化规范) |
 | 获奖级排版规范 | 国赛获奖论文版式与匿名合规，见[论文与排版规范](#论文与排版规范) |
 | 可回溯检索 | 背景、方法、开源实现与文献全程联网查证，交付检索记录与查证台账 |
@@ -264,7 +265,20 @@ python -c "import importlib.util as u; [print('MISSING:', m) for m in ['numpy','
 ## 更新日志
 
 <details>
-<summary><b>V3.4.0</b>（当前版本 · 点击展开）</summary>
+<summary><b>V3.4.1</b>（当前版本 · 点击展开）</summary>
+
+**修复**
+
+- **边际密度散点模板 `scatter_marginal`**：分组标签改为与观测用同一有限值掩码同步剔除，修复含缺失观测（NaN）时标签与观测长度不一致导致的 `IndexError`；分组标签同时支持列表输入（原列表比较会失败）。完整观测、NaN+数组标签、NaN+列表标签、NaN+无标签四种情形均已实测出图通过
+
+**文档**
+
+- 核心亮点表补「最后一问方法论」一行（中英同步，补上 V3.4.0 推迟项）
+
+</details>
+
+<details>
+<summary><b>V3.4.0</b>（点击展开）</summary>
 
 **新增（最后一问方法论）**
 
