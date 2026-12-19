@@ -70,6 +70,17 @@ description: "数学建模竞赛（CUMCM/MCM/ICM/MathorCup）全流程辅助：�
 - 润色不得改动草稿的模型结论与数值；发现数值/逻辑疑点只标注提示，不擅自改写
 - 阶段七仅适用 A 级；B 级交付不打包，但匿名（§5.0）与种子可复现要求仍须满足
 
+**轻量模式（用户显式说"不调用 skill / 不用管 skill / 相信你"）**：
+
+不执行本 skill 的阶段流程与交付物要求，只保留以下严谨性动作（保留清单）：
+
+- **重读赛题原文**：核对条件、数据、问题要求与单位
+- **数值互验**：关键结果至少 2 种独立算法或口径交叉验证（如枚举 vs MILP、闭式解 vs lstsq、大样本蒙特卡洛复核）
+- **文献逐字段查证**：仍按第6章纪律核对作者/年份/卷期/DOI，不凭记忆补全
+- **不改写已有数值结论**：发现疑点只标注并说明依据，不擅自改数
+
+目录规范、阶段零巡检、阶段五打包、阶段六评分、阶段七匿名终检可不执行；用户提出其中某项交付要求时按对应阶段补齐。
+
 ***
 
 ## 工作流（A 级完整建模，强制执行）
@@ -91,8 +102,9 @@ description: "数学建模竞赛（CUMCM/MCM/ICM/MathorCup）全流程辅助：�
    - 若缺失，自动执行 `pip install numpy pandas scipy matplotlib seaborn`
    - 若需 plotly 静态导出（桑基图等），检查 `kaleido`；缺失时安装 `pip install kaleido`
 4. **Word 转换工具**：
-   - 检查 `pandoc` 是否可用（LaTeX→Word 转换必需，公式自动转 OMML 原生数学格式）
-   - 若缺失，提示安装 pandoc（`winget install pandoc` 或官网下载），并提醒其为系统级安装、非 pip 可装
+   - 优先检查 `pypandoc`（`python -c "import pypandoc; print(pypandoc.get_pandoc_version())"`）：pip 可装且自带 pandoc 二进制，无需系统 pandoc（用法见阶段五 Word 管线）
+   - 其次检查系统 `pandoc` 是否可用（LaTeX→Word 转换，公式自动转 OMML 原生数学格式）
+   - 两者皆缺：优先 `pip install pypandoc`；仍不可用再提示安装 pandoc（`winget install pandoc` 或官网下载，系统级安装、非 pip 可装）
    - 可选：`graphviz`（复杂架构图，见第4章"流程图专项规范"）
 5. **算法专用库（阶段零不预装，延迟到阶段三补检）**：
    - `pulp`、`cvxpy`、`scikit-learn`、`xgboost`、`networkx`、`statsmodels`、`pymoo`、`prophet`、`PyWavelets`、`lightgbm`、`ortools`、`timesfm[torch]`（时序基础模型，Python≥3.10）、`shap`、`geopandas`、`folium`、`adjustText`、`optuna`、`catboost`、`lmfit`、`lifelines`、`filterpy`、`EMD-signal`、`simpy`、`mesa`、`esda`、`pykrige`、`jieba`、`gplearn`、`dowhy`、`econml`、`torch`、`deepxde`、`stable-baselines3`+`gymnasium`、`torch-geometric`、`pysr`（需 Julia）按题目需要才装，阶段零一律不预装
@@ -184,24 +196,25 @@ description: "数学建模竞赛（CUMCM/MCM/ICM/MathorCup）全流程辅助：�
 - 存放至 `paper/` 文件夹
 - 图片路径使用相对路径 `../figures/final/fig2_surface_obj.png`（语义命名，见阶段二目录规范）
 
-**生成命令（PDF 与 Word 均需执行）**：
+**生成命令（PDF 与 Word 均需执行，在 `paper/` 下运行）**：
 
 ```bash
 # 1. 生成 PDF
-cd paper
 xelatex -interaction=nonstopmode paper.tex
 xelatex -interaction=nonstopmode paper.tex
 
-# 2. 生成 Word（pandoc 将 LaTeX 转为 .docx，公式自动转为 Word 原生数学格式 OMML）
-pandoc paper.tex -o paper.docx
-# 若公式/表格版式需进一步微调，再用 python-docx 后处理（禁止用文本模拟公式）
+# 2. 生成 Word：三段管线（预处理 -> pandoc 转换 -> python-docx 后处理）
+python make_word_tex.py     # ① 预处理：解析 \ref/\eqref/\cite/\upcite 编号、展平参考文献 -> paper_word.tex
+python -c "import pypandoc; pypandoc.convert_file('paper_word.tex','docx',outputfile='paper.docx',extra_args=['--standalone'])"
+python restyle_word.py      # ③ 后处理：版式微调 + display math 转行内+制表位编号 + 三线表
 ```
+
+> 不可以只跑 `pandoc paper.tex -o paper.docx`：pandoc 不解析 LaTeX 交叉引用与 `\bibitem` 编号，会丢引用或把 `{99}` 漏进正文；两个脚本的完整代码与三个坑见第5章"Word 文档后处理模块"。
 
 **技术栈**：
 
 - LaTeX：xelatex 编译
-- Word：pandoc 从 LaTeX 转换生成 .docx（公式自动转为 OMML，见上方生成命令）
-- Word 版式微调：python-docx 补充页眉留空/页码/字体（公式勿用 python-docx 手工插入，模块见第5章"Word 文档后处理模块"）
+- Word：`make_word_tex.py` 预处理 → pandoc（`pypandoc` 自带二进制即可，无需系统安装）转 .docx，公式自动转为 OMML 原生数学格式 → `restyle_word.py` 做 python-docx 版式微调（页眉留空/页码域/字体/公式编号/三线表；禁止用文本模拟公式）
 
 **规范出处**：论文结构与摘要/正文写作要求见第3章；LaTeX 页面设置、排版强制规范与模板见第5章；联网检索用途、参考文献格式与查证见第6章。
 
@@ -525,16 +538,16 @@ out = list(forecaster.predict_batch(
 
 | 章节                | 内容要求                                | 分页要求                        |
 | ----------------- | ----------------------------------- | --------------------------- |
-| **标题**            | 20-30字，突出方法+对象+问题类型                 | 与摘要、关键词**同页**               |
-| **摘要**            | 800-1000字，必须含具体数值和误差分析              | 与标题、关键词**同页**               |
-| **关键词**           | 3-5个，分号分隔                           | 与标题、摘要**同页**，关键词后`\newpage` |
+| **标题**            | 20-30字，突出方法+对象+问题类型；单行不换行（禁 `\\`），实测宽度 < 版心 | 与摘要、关键词**同页**               |
+| **摘要**            | 必须含具体数值和误差分析；每问加粗 2–3 个锚点；字数软约束（硬约束=同页） | 与标题、关键词**同页**               |
+| **关键词**           | 3-5个，全角空格（U+3000）分隔                | 与标题、摘要**同页**，关键词后`\newpage` |
 | **一、问题背景与重述**    | 背景（联网调研所得并引用文献；联网不可用时按阶段零第 6 项降级分支处理）+ 逐问重述              | 正文第1页                       |
 | **二、问题分析**        | 整体思路（**必须插入问题分析图**：流程图/技术路线/系统架构图，规范见第4章"流程图专项规范"）+ 逐问分析 + 数据与问题对应关系分析 | 正文续                         |
-| **三、模型假设**        | 三线表：编号 \| 假设内容 \| 合理性说明（4-6条），表题在**上方** | 正文续                         |
+| **三、模型假设**        | 默认编号列表（4-6条，每条「加粗短标签：陈述句+依据」）；以当年获奖论文惯例为准，表格式（编号\|假设内容\|合理性说明）为备选，见 §5.10 | 正文续                         |
 | **四、符号说明**        | 表格：符号 \| 含义 \| 单位                   | 正文续                         |
 | **五、数据处理**（共用一套数据时设） | 数据完整性/有效性检验、缺失与异常处理、可视化             | 正文续                         |
 | **五/六、模型建立与求解**   | 无数据处理时为第五章、有数据处理时为第六章；二级标题固定为"问题X模型的建立与求解" | 正文续                         |
-| **六/七、模型的评价、改进与推广** | 优点 → 缺点 → 改进方向 → 推广（章节号随上文顺延类推）      | 正文续                         |
+| **六/七、模型的评价、改进与推广** | 三小节：7.1 优点 / 7.2 局限与改进方向 / 7.3 推广；段内加粗标签段，不报数枚举（章节号随上文顺延类推） | 正文续                         |
 | **参考文献**          | GB/T 7714格式，5-8篇，至少2篇近5年、1篇英文       | **`\newpage`** **另起一页**     |
 | **附录**            | 附录A 支撑材料清单 + 附录B 核心代码               | **`\newpage`** **另起一页**     |
 
@@ -559,13 +572,16 @@ out = list(forecaster.predict_batch(
 
 **摘要页设置（分页规则：题目+摘要+关键词必须同页）**：
 
-- **题目、摘要、关键词必须放在同一页**（`\maketitle`后直接接摘要，关键词后接`\newpage`开始正文）
+- **题目、摘要、关键词必须放在同一页**（`\maketitle`后直接接摘要，关键词后接`\newpage`开始正文）；这是摘要版式的**硬约束**
+- 论文题目**单行**排印，不用 `\\` 换行；排完实测标题宽度 < 版心
 - 摘要页边距与正文一致（四边2.5cm），使用统一`\geometry`
 - **禁止**使用`\begin{abstract}...\end{abstract}`环境（article类中会产生额外上下间距，且缩进与正文不一致）
-- 改用手动格式：`\noindent{\heiti\fontsize{14}{18}\selectfont 摘要：}\par\setlength{\parindent}{2em}\normalsize`
+- 改用手动格式：标题下方居中独立行 `{\centering\heiti\fontsize{14}{18}\selectfont 摘　要\par}\vspace{6pt}`（「摘　要」中间是 U+3000 全角空格），随后 `\setlength{\parindent}{2em}\normalsize` 接摘要正文
 - 首行缩进2字符，字号小四（`\normalsize`），行距1倍，与正文完全一致
-- **摘要字数控制在800-1000字**，确保题目+摘要+关键词全部在一页内
+- **字数为软约束**：不设固定字数区间；以「题目+摘要+关键词同页」为硬约束，内容以每问说清方法+关键数值为度，过长则删次要数字与长句
+- **每问加粗锚点**：每问 2–3 处加粗（引导句 + 关键数值，如「针对问题一」「**28元**」）；只粗数值文字，数学符号不加重
 - 标题后间距`\vspace{0.3cm}`，关键词前间距`\vspace{0.2cm}`
+- **关键词3-5个，用全角空格（U+3000）分隔**：`\noindent{\heiti 关键词：}关键词1　关键词2　关键词3`
 - **关键词后必须`\newpage`**，正文从第2页开始编号
 
 **内容要求**：
@@ -573,7 +589,6 @@ out = list(forecaster.predict_batch(
 - 必须包含**具体数值结果**（精确到小数点后2-4位）
 - 必须体现问题间的**递进关系**
 - 方法名称与正文完全一致
-- 关键词3-5个，分号分隔
 
 #### 摘要写作骨架
 
@@ -655,7 +670,7 @@ out = list(forecaster.predict_batch(
 
 #### 模型评价规范
 
-结构固定：优点 3 条（突出创新、多维验证、效率/扩展性）→ 缺点 2 条（客观局限与数据/计算不足，**禁止写致命缺陷**）→ 推广 1 段（指明可迁移场景与需调整的参数/约束）。行文句式见「正文语言表述规范」(8)。
+结构固定为三小节：**7.1 优点 / 7.2 局限与改进方向 / 7.3 推广**（章节号随上文顺延）。段内用加粗短标签分点，不写「优点有三/其一其二」式报数枚举；优点突出创新、多维验证、效率/扩展性，局限客观写数据/计算/假设不足（**禁止写致命缺陷**），推广指明可迁移场景与需调整的参数/约束。行文句式见「正文语言表述规范」(8)。
 
 #### 正文语言表述规范（正文全环节句式引导）
 
@@ -747,6 +762,7 @@ out = list(forecaster.predict_batch(
 3. 详略得当：重点问题详细展开（建模+求解+验证），次要环节从简（一段带过）
 4. 结论个性化：结合本题具体数值与情境，禁通用升华套话
 5. 自查流程：全文检索禁用词表（"随着…的发展""综上所述""值得注意的是""首先其次最后""具有重要意义""众所周知"），命中即改写
+6. **交付形态（对用户）**：先跑禁用词扫描，再做语义级改写（模板腔、报数枚举、空泛升华等）→ 输出独立对照 md（每条：原文行号 + 整句改前 + 整句改后 + 理由；疑难句给 A/B 两版）交用户确认 → 用户回「改」后一次性全落，摘要与正文同步改；不要把候选词直接丢在聊天回复里
 
 **(12) 常用过渡与衔接语库**（按功能分类）
 
@@ -807,6 +823,8 @@ out = list(forecaster.predict_batch(
 - **所有图表必须具备出版级质量**（全文 DPI 口径的**唯一出处**：阶段二目录规范与阶段四代码规范均引用本条，不另立数值）：分辨率≥300 DPI，矢量格式优先；密度类图（大规模散点/hexbin/3D曲面）可降至 200 DPI，线条/柱状类优先矢量 PDF（分级策略见 plot_style.py 说明）
 - **预览与正式版同品质**：调试/预览图（含 `figures/tmp/`、示范图）与交付图同一品质——一律 `savefig.dpi=300` 保存（密度类图可按分级策略降至 200），禁止生成低分辨率预览图
 - **全局-局部互补**：时序类结果应附关键时段局部放大图；分配/调度类结果应附关键资源利用率视图，与全局图互补，避免局部特征被遗漏
+- **图幅预算**：数据图高度 ≤9 cm；按「LaTeX 插入宽度 ÷ 画布宽」换算等效字号，印刷等效字号 ≥8.5 pt（画布插半版心时按缩放倍率倒数放大出图字号）；禁止图内重复大标题（结论写进图注）；图例优先移轴外下方
+- **压缩优先级**：先压画布尺寸（改 `figsize` 的高度），再调字号，不改图型；`box_aspect` 不改外廓、压矮必须改画布高；`bbox_inches='tight'` 会被大标题/图例撑住，裁边前先移出
 
 #### 渲染前数据门禁与出图后质检（强制）
 
@@ -951,11 +969,12 @@ save_fig(fig, '../figures/final/figN_custom_explore.png', vector=True)
 
 | 职责 | 常量 | 值 | 用法 |
 | :--- | :--- | :--- | :--- |
-| 身份·主角 | `COLOR_MAIN` | `#1A6FC4` | 本文方法/主系列，**每张图的同一含义固定不变** |
-| 身份·同族 | `COLOR_MAIN_LIGHT` / `COLOR_MAIN_PALE` | `#5B9BD5` / `#B4D4F0` | 主系列变体、支持信息 |
-| 身份·次系列 | `ACCENT_ORANGE` / `ACCENT_PURPLE` / `ACCENT_TEAL` / `ACCENT_CORAL` / `ACCENT_LAVENDER` | `#E28E2C` / `#7B5FD6` / `#33B5A5` / `#D9544D` / `#B89BD9` | 按序取用 `identity_color(i)`，第 0 个恒为主角蓝 |
+| 身份·主角 | `COLOR_MAIN` | `#4A7EAF`（钢蓝） | 本文方法/实测/运行，**每张图的同一含义固定不变** |
+| 身份·同族 | `COLOR_MAIN_LIGHT` / `COLOR_MAIN_PALE` | `#7CA2C4` / `#C4D6E5` | 主系列变体、支持信息 |
+| 身份·次系列 | `ACCENT_ORANGE` / `ACCENT_PURPLE` / `ACCENT_TEAL` / `ACCENT_CORAL` / `ACCENT_LAVENDER` | `#D49A55` / `#8E86B3` / `#4E9E82` / `#CC7A70` / `#B7A9CC` | 低饱和默认；按序取用 `identity_color(i)`，第 0 个恒为主角钢蓝 |
+| 语义色映射（按需登记） | `ACCENT_GOLD` / `AUX_GREY` 等 | `#C89343` 暖金 / `#8C9AAA` 辅助灰 | 运行/实测=钢蓝、启动/滞后=暖沙、增量/负残差=灰珊瑚、正残差=灰绿、OLS 等参考拟合=暖金、次要说明=辅助灰 |
 | 基准 | `COLOR_BASELINE` / `COLOR_BASELINE_DARK` | `#767676` / `#4D4D4D` | 对照/参考/均值线，**永远是灰** |
-| 方向 | `COLOR_POSITIVE` / `COLOR_NEGATIVE` | `#2E9E44` / `#E53935` | **只用于有正负的变化量**（差值、增益、损失） |
+| 方向 | `COLOR_POSITIVE` / `COLOR_NEGATIVE` | `#4E9E82` 灰绿 / `#CC7A70` 灰珊瑚 | **只用于有正负的变化量**（差值、增益、损失） |
 | 中性 | `NEUTRAL_BG` / `NEUTRAL_LIGHT` / `NEUTRAL_MID` / `NEUTRAL_DARK` / `COLOR_INK` | `#F5F5F5` / `#D8D8D8` / `#A8A8A8` / `#606060` / `#333333` | 底色、网格、次要文字、轴线、正文与标题 |
 | 层级 | `TONE_RAMP` / `tint()` | 主角蓝 → 中调 → 浅调 → 中性灰 | 排名与主次：深=主证据，浅=陪衬（同族降饱和，不另立色板） |
 | 色图 | `DIVERGENT_CMAP` / `SEQUENTIAL_CMAP` | 蓝→浅灰→珊红 / 浅→主角蓝 | 发散矩阵与响应曲面 / 单极数据与黑白打印变体 |
@@ -966,6 +985,8 @@ save_fig(fig, '../figures/final/figN_custom_explore.png', vector=True)
 2. **基准恒为灰**：等权重、移动平均、贪心基线等一切参照对象取 `COLOR_BASELINE`；不得用灰色画主角、用亮色画基准
 3. **红绿只留给方向**：绿=变好/上升、红=变差/下降，且须同时给出 `↑`/`↓` 与正负号做冗余编码（`delta_annotation()` 直接产出文本与颜色）；表达"类别身份"改用蓝/橙/紫/青——得分 0.8 的模型不是"绿色"，而是"主角蓝"
 4. **饱和与明度编码层级**：主结果用全饱和，支持信息降饱和或走 `TONE_RAMP`；系列超过 6 个色相说明图型选错了，改分图或热图，而不是继续加色
+
+**语义配色约束**：同一张图内颜色语义自解释、全篇一致——同一业务含义固定同一色（如总费用=运行蓝+启动橙堆叠、正/负残差=灰绿/灰珊瑚、基准恒灰），不得同义换色或同色多义。默认色板为低饱和一组；原高饱和一组仅作为备选保留在 `plot_style.py` 注释中，需强对比时整套切换，不混用。
 
 **常见误用 → 修正**：
 
@@ -1021,25 +1042,30 @@ import seaborn as sns
 from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap, to_hex, to_rgb
 
-# ===== 身份色（identity）：只回答"这是哪个方法/哪条系列"，跨图含义不变 =====
-COLOR_MAIN         = '#1A6FC4'   # 主角蓝：本文方法/主系列，每张图同一含义固定不变
-COLOR_MAIN_LIGHT   = '#5B9BD5'   # 同族中调：主系列变体
-COLOR_MAIN_PALE    = '#B4D4F0'   # 同族浅调：支持信息
-ACCENT_ORANGE      = '#E28E2C'   # 次系列 1（橙）
-ACCENT_PURPLE      = '#7B5FD6'   # 次系列 2（紫）
-ACCENT_TEAL        = '#33B5A5'   # 次系列 3（青）
-ACCENT_CORAL       = '#D9544D'   # 次系列 4（珊红）
-ACCENT_LAVENDER    = '#B89BD9'   # 次系列 5（淡紫）
+# ===== 身份色（identity，默认低饱和）：只回答"这是哪个方法/哪条系列"，跨图含义不变 =====
+COLOR_MAIN         = '#4A7EAF'   # 主角钢蓝：本文方法/实测/运行，每张图同一含义固定不变
+COLOR_MAIN_LIGHT   = '#7CA2C4'   # 同族中调：主系列变体
+COLOR_MAIN_PALE    = '#C4D6E5'   # 同族浅调：支持信息
+ACCENT_ORANGE      = '#D49A55'   # 暖沙：次系列 1（启动/滞后）
+ACCENT_PURPLE      = '#8E86B3'   # 低饱和紫：次系列 2
+ACCENT_TEAL        = '#4E9E82'   # 灰绿：次系列 3（正残差）
+ACCENT_CORAL       = '#CC7A70'   # 灰珊瑚：次系列 4（增量/负残差）
+ACCENT_LAVENDER    = '#B7A9CC'   # 淡紫：次系列 5
+ACCENT_GOLD        = '#C89343'   # 暖金：OLS 等参考拟合（语义色，不占 identity 序位）
+AUX_GREY           = '#8C9AAA'   # 辅助灰：次要说明/注释
 IDENTITY_PALETTE = (COLOR_MAIN, ACCENT_ORANGE, ACCENT_PURPLE,
                     ACCENT_TEAL, ACCENT_CORAL, ACCENT_LAVENDER)
+# 高饱和备选（仅需强对比时整套切换，不混用）：
+# MAIN #1A6FC4 / LIGHT #5B9BD5 / PALE #B4D4F0 / ORANGE #E28E2C / PURPLE #7B5FD6
+# TEAL #33B5A5 / CORAL #D9544D / LAVENDER #B89BD9
 
 # ===== 基准色（baseline）：对照/参考/均值一律中灰，不与主角抢身份 =====
 COLOR_BASELINE      = '#767676'
 COLOR_BASELINE_DARK = '#4D4D4D'
 
-# ===== 方向色（signal）：只用于有正负之分的变化量（差值、增益、损失） =====
-COLOR_POSITIVE = '#2E9E44'   # ↑ 提升
-COLOR_NEGATIVE = '#E53935'   # ↓ 下降
+# ===== 方向色（signal，低饱和）：只用于有正负之分的变化量（差值、增益、损失） =====
+COLOR_POSITIVE = '#4E9E82'   # 灰绿 ↑ 提升
+COLOR_NEGATIVE = '#CC7A70'   # 灰珊瑚 ↓ 下降
 
 # ===== 中性色（底色/网格/次要文字/轴线/正文）；禁纯黑 #000000，一律 COLOR_INK =====
 NEUTRAL_BG    = '#F5F5F5'
@@ -1819,14 +1845,172 @@ save_fig(fig, '../figures/final/figN_converge_ga.png', vector=True)
 
 > **第二章问题分析必须插入**问题分析图（流程图/技术路线/系统架构图），遵循以下专项规范。
 >
-> **本 skill 唯一内置版式 = 总分布局问题分析图**（内容 dict 驱动 + 自动正交连线 + 出图前中文字宽门禁）：模块与连线只描述"是什么关系"，坐标由程序算，改一个模块不必重画全部连接线。其余大版式见本节末「其余版式」表，按需另画。
+> **默认版式 = 三栏逐问（B091 式，模板见下）**：窄左栏问题卡 → 宽中栏方法卡 → 宽右栏产出卡，逐问一行，行间竖箭头 + 居中承接说明。近年国赛获奖论文多为此版式，评阅人一眼读完「问什么—怎么做—得什么」。
+>
+> **出图前先看当年国赛优秀论文展示页**（`dxs.moe.gov.cn` 官方优秀论文展示/公示栏目）：找同年份、同题型获奖论文的问题分析图，有参考篇目时逐项复刻其比例 / 取色 / 字体 / 行距（参考图存入 `references/`）；底栏、注释等局部差异需用户点头再加。
+>
+> 其余备选版式（五带技术路线图、三栏研究框架图、三栏阶段流程图、横版任务流水线图）见本节末「其余备选版式」表；所有版式共用下方「通用图形规范」中的圆角扁盒、三类模块配色、正交连线与容量门禁纪律。
 
-**布局逻辑**
+**默认版式：三栏逐问（B091 式）要点**
 
-- **串行流程**：自上而下排列
-- **多并行分支**：均分多列、严格对齐（各列模块宽度、高度、水平位置一致）
-- **总分结构**：顶层居中、底层收拢（顶层一个总模块 → 中间多个并行模块 → 底层合并输出）
-- **连接线**：从模块侧边中点进出，正交折线（先垂后平），**严禁箭头交叉、横穿模块**
+- 列宽比约 0.21 : 0.35 : 0.35（1280 px 画布：左栏 x=73 宽 230，中栏 x=355 宽 400，右栏 x=807 宽 400），三行同高同间距
+- 左栏问题卡浅蓝底 `#E5EFF8`；中/右栏方法卡与产出卡近白蓝底 `#F5F9FC`；统一深青灰 `#3E5964` 细描边（lw≈1.4）；卡内文字近黑藏青 `#14212B`
+- 每卡两行、同字号（1280 px 画布 ≈17.5 px）、微软雅黑、水平垂直居中；行内横向箭头左→中→右
+- 行间承接说明：沿中栏中线画竖箭头，说明文字置中、白底 `bbox` 破线，字号略小于卡内文字
+- 图内无大标题（图注写"整体技术路线"即可）；底栏（如"交叉验证"）用同风格实线卡，按需加
+- 门禁：渲染后逐文本核对真实 bbox 不出卡（模板自带），超界 `SystemExit(2)`
+
+```python
+# ===== 问题分析图默认模板：三栏逐问（B091 式） =====
+# 画布口径：1 px = 0.01 inch；y 轴向下。三行 x 三栏，每卡两行同字号居中。
+import os, sys
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')   # Windows GBK stdout 防崩
+
+W, H = 1280, 680
+FONT = 'Microsoft YaHei'
+INK = '#14212B'            # 卡片文字（近黑藏青）
+SLATE = '#3E5964'          # 描边 / 箭头 / 承接说明
+FILL_L = '#E5EFF8'         # 左栏（问题卡）
+FILL_M = '#F5F9FC'         # 中/右栏
+WHITE = '#FFFFFF'
+FS = 17.5                  # 卡片两行同字号
+FS_NOTE = 15.5             # 承接说明 / 底栏字号
+plt.rcParams['mathtext.fontset'] = 'stix'
+
+
+def setup():
+    fig = Figure(figsize=(W / 100, H / 100), dpi=100)
+    FigureCanvasAgg(fig)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W); ax.set_ylim(H, 0); ax.axis('off')
+    return fig, ax
+
+
+def card(ax, x, y, w, h, fill):
+    ax.add_patch(FancyBboxPatch((x, y), w, h,
+        boxstyle='round,pad=0,rounding_size=7', fc=fill, ec=SLATE,
+        lw=1.4, ls='solid', zorder=2))
+
+
+def arrow(ax, p0, p1, lw=1.4, scale=14):
+    ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle='-|>', mutation_scale=scale,
+                 color=SLATE, lw=lw, shrinkA=0, shrinkB=0, zorder=5))
+
+
+def T(ax, reg, x, y, s, fs, color=INK, ha='center', box=None, pad=6, tag='',
+      bg=None, z=4):
+    kw = {}
+    if bg:
+        kw['bbox'] = dict(boxstyle='square,pad=0.18', fc=bg, ec='none')
+    t = ax.text(x, y, s, ha=ha, va='center', fontsize=fs, color=color,
+                family=FONT, zorder=z, **kw)
+    if box is not None:
+        reg.append((t, box, pad, tag or str(s)[:12]))
+    return t
+
+
+def build():
+    reg = []
+    fig, ax = setup()
+
+    # -------- 几何（按 B091 图1 比例；窄左栏问题卡 -> 宽中栏方法卡 -> 宽右栏产出卡） --------
+    x1, w1 = 73, 230
+    x2, w2 = 355, 400
+    x3, w3 = 807, 400
+    cx2 = x2 + w2 / 2            # 中栏中线（行间箭头与说明同此轴）
+    rows = [48, 236, 424]
+    rh = 104
+    bar_y, bar_h = 584, 56
+
+    def two_line_card(x, y, w, h, fill, l1, l2, tag):
+        box = (x, y, x + w, y + h)
+        card(ax, x, y, w, h, fill)
+        # 两行同字号、垂直居中：行槽 24 + 间距 6 + 行槽 24
+        top = y + (h - (24 + 6 + 24)) / 2
+        T(ax, reg, x + w / 2, top + 12, l1, FS, INK, box=box, pad=6, tag=tag + '.1')
+        T(ax, reg, x + w / 2, top + 24 + 6 + 12, l2, FS, INK, box=box, pad=6, tag=tag + '.2')
+
+    # -------- 三行：每行一个问题的「问题 -> 模型/方法 -> 产出」 --------
+    two_line_card(x1, rows[0], w1, rh, FILL_L, '问题一', '短标签：核心任务', 'r1.c1')
+    two_line_card(x2, rows[0], w2, rh, FILL_M,
+                  '模型 I  方法名', r'$\Delta h_t = \beta_1 r_t + \beta_2 r_{t-1}$', 'r1.c2')
+    two_line_card(x3, rows[0], w3, rh, FILL_M,
+                  '主要产出', '关键结果 1 · 关键结果 2', 'r1.c3')
+
+    two_line_card(x1, rows[1], w1, rh, FILL_L, '问题二', '短标签：核心任务', 'r2.c1')
+    two_line_card(x2, rows[1], w2, rh, FILL_M,
+                  '模型 II  方法名', '核心约束 · 优化目标', 'r2.c2')
+    two_line_card(x3, rows[1], w3, rh, FILL_M,
+                  '主要产出', '决策方案 · 数值结果', 'r2.c3')
+
+    two_line_card(x1, rows[2], w1, rh, FILL_L, '问题三', '短标签：核心任务', 'r3.c1')
+    two_line_card(x2, rows[2], w2, rh, FILL_M,
+                  '模型 III  方法名', '不确定性设定 · 目标', 'r3.c2')
+    two_line_card(x3, rows[2], w3, rh, FILL_M,
+                  '主要产出', '鲁棒方案 · 安全余量', 'r3.c3')
+
+    # -------- 横向箭头 --------
+    for y0 in rows:
+        yc = y0 + rh / 2
+        arrow(ax, (x1 + w1 + 2, yc), (x2 - 2, yc))
+        arrow(ax, (x2 + w2 + 2, yc), (x3 - 2, yc))
+
+    # -------- 行间竖箭头 + 居中承接说明（白底破线） --------
+    notes = [
+        (rows[0] + rh + 2, rows[1] - 2, '问题一的结论作为问题二、三的输入'),
+        (rows[1] + rh + 2, rows[2] - 2, '确定性方案未计误差，转入不确定性下的鲁棒寻优'),
+    ]
+    for y_top, y_bot, txt in notes:
+        arrow(ax, (cx2, y_top), (cx2, y_bot), lw=1.5, scale=15)
+        ym = (y_top + y_bot) / 2
+        T(ax, reg, cx2, ym, txt, FS_NOTE, SLATE, bg=WHITE,
+          box=(60, y_top, W - 60, y_bot), pad=2, tag='note', z=6)
+
+    # -------- 底栏：交叉验证（同卡风格；不需要可删） --------
+    bar = (x1, bar_y, x3 + w3, bar_y + bar_h)
+    card(ax, x1, bar_y, x3 + w3 - x1, bar_h, FILL_M)
+    T(ax, reg, W / 2, bar_y + bar_h / 2,
+      '交叉验证：方法 A vs 方法 B · 敏感性分析 · 蒙特卡洛复核',
+      FS_NOTE, INK, box=bar, pad=10, tag='bar')
+    arrow(ax, (cx2, rows[2] + rh + 2), (cx2, bar_y - 2), lw=1.5, scale=15)
+
+    # -------- 渲染后 bbox 门禁：逐文本核对不出卡 --------
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    errs = []
+    for t, (bx0, by0, bx1, by1), pad, tag in reg:
+        bb = t.get_window_extent(r)
+        x0, x1_ = bb.x0, bb.x1
+        yt, yb = H - bb.y1, H - bb.y0
+        if x0 < bx0 + pad or x1_ > bx1 - pad or yt < by0 + 2 or yb > by1 - 2:
+            errs.append(f'{tag}: text [{x0:.1f},{yt:.1f},{x1_:.1f},{yb:.1f}] '
+                        f'outside [{bx0},{by0},{bx1},{by1}]')
+    if errs:
+        print(f'[X] post-render gate failed ({len(errs)}):')
+        for e in errs:
+            print('  -', e)
+        raise SystemExit(2)
+    return fig
+
+
+if __name__ == '__main__':
+    os.makedirs('../figures/final', exist_ok=True)
+    fig = build()
+    fig.savefig('../figures/final/fig1_problem_flow.png', dpi=300, bbox_inches='tight',
+                pad_inches=0.12, facecolor='white')
+    fig.savefig('../figures/final/fig1_problem_flow.pdf', bbox_inches='tight',
+                pad_inches=0.12, facecolor='white')
+    print('fig1 问题分析图完成（三栏逐问 B091 式）')
+```
+
+**通用图形规范（所有版式共用）**
 
 **图形样式**
 
@@ -1852,143 +2036,15 @@ save_fig(fig, '../figures/final/figN_converge_ga.png', vector=True)
 - 图内文字一律中文（见「全局视觉统一 · 图内文字语言」）；宽度口径：**汉字 ≈ 字号 px、半角字符（字母/数字/空格）≈ 字号/2、行高 ≈ 字号 + 3**
 - 每行汉字数 ≤ `(盒宽 − 8) // 字号`，总行数 ≤ `(盒高 − 8 − 22×有图标) // (字号 + 3)`；用 `\n` 手动断行，**禁止依赖自动折行**
 - 字号 ≥12.5 px（≈9 pt 红线）；行数放不下就**拆模块**，而不是缩字号硬塞
-- 下方模板在写文件前逐槽校验，超框即报「槽位 + 需宽 + 可用宽 + 每行汉字数」并终止出图（`SystemExit(2)`）——不允许产出压字的图
+- 出图后跑渲染后 bbox 门禁（模板自带）：超框即报「文字 + 实际 bbox + 允许框」并终止出图（`SystemExit(2)`）——不允许产出压字的图
 
 **连线纪律**
 
-- 端点离盒边 1 px（紧贴边线视觉上像被框吞掉）；进出点一律取四边中点，由 `from_side`/`to_side` 指定，默认「下出上入」
-- 一分多 / 多合一画成**竖线 + 横母线 + 分支**（同组分支共用一条汇流横线即自动成母线），禁止画成 N 条独立斜线
-- **严禁斜线直连与横穿模块**；有遮挡风险时用 `via` 给中间拐点手动绕行
+- 端点离盒边 1 px（紧贴边线视觉上像被框吞掉）；进出点一律取四边中点，默认「下出上入」，需要时显式指定出/入边
+- 一分多 / 多合一画成**竖线 + 横母线 + 分支**（同组分支共用一条汇流横线），禁止画成 N 条独立斜线
+- **严禁斜线直连与横穿模块**；有遮挡风险时用显式拐点手动绕行
 
-```python
-# ===== 问题分析流程图 / 系统架构图模板（第二章问题分析图，内容 dict 驱动） =====
-# 画布口径：1 px = 0.01 inch，y 轴向下（越靠下 y 越大），与字宽预算同一单位
-import unicodedata
-import matplotlib
-matplotlib.use('Agg')
-from matplotlib.figure import Figure
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-from plot_style import save_fig          # 统一保存入口；中文字体已由其探测配置
-
-FS, ICON_H, RADIUS = 16, 22, 5           # 字号 / 图标行占位 / 圆角（px）；16 px ≈ 11.5 pt
-TXT, GREY, DASH = '#2F353B', '#8E9AAF', (0, (3, 3))
-STYLE = {'algo':   dict(fill='#D6E4F0', stroke='#4C72B0', ls='solid'),   # 核心算法/处理单元
-         'config': dict(fill='#F5F5F5', stroke=GREY, ls=DASH),           # 配置/数据/辅助
-         'output': dict(fill='#EBF2FA', stroke='#4C72B0', ls='solid')}   # 输出成果
-
-def text_width(s, fs=FS):
-    """一行文字的像素宽：汉字/全角 = 字号，半角 = 字号/2 —— 超框判断的唯一依据"""
-    return sum(fs if unicodedata.east_asian_width(c) in 'WF' else fs / 2 for c in str(s))
-
-def check_module(m, fs, W, H, problems):
-    """出图前门禁：宽度/高度/越界三类逐槽记录，攒够一起报，免得改一处跑一次"""
-    ls = m['text'].split('\n')           # 文本一律 str，用 \n 手动断行（禁自动折行）
-    for ln in ls:
-        need = text_width(ln, fs)
-        if need > m['w'] - 8:
-            problems.append(f"{m['id']}.text：「{ln[:10]}…」需 {need:.0f}px > 可用 {m['w']-8:.0f}px"
-                            f"（每行 ≤{int((m['w']-8)//fs)} 汉字）")
-    hneed = len(ls) * (fs + 3) + (ICON_H if m.get('icon') else 0) + 8
-    if hneed > m['h']:
-        problems.append(f"{m['id']}.text：{len(ls)} 行需高 {hneed:.0f}px > 盒高 {m['h']:g}px")
-    if m['x'] < 0 or m['y'] < 0 or m['x'] + m['w'] > W or m['y'] + m['h'] > H:
-        problems.append(f"{m['id']}：越出画布 {W:g}×{H:g}")
-
-def setup_canvas(w, h):
-    fig = Figure(figsize=(w / 100, h / 100), dpi=100)
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, w); ax.set_ylim(h, 0); ax.axis('off')     # y 轴向下
-    return fig, ax
-
-def draw_box(ax, m, fs):
-    """圆角扁盒 + 居中多行文字（可选单色线性图标行）；配色只由 kind 决定，勿逐盒手写"""
-    s = STYLE[m['kind']]
-    r = min(RADIUS, m['w'] / 2, m['h'] / 2)
-    ax.add_patch(FancyBboxPatch((m['x'], m['y']), m['w'], m['h'],
-        boxstyle=f'round,pad=0,rounding_size={r}', linewidth=1.2,
-        edgecolor=s['stroke'], linestyle=s['ls'], facecolor=s['fill'], zorder=2))
-    top, box_h = m['y'], m['h']
-    if m.get('icon'):
-        ax.text(m['x'] + m['w']/2, m['y'] + 4 + ICON_H/2, m['icon'], ha='center',
-                va='center', fontsize=fs + 2, color=TXT, zorder=3)
-        top, box_h = m['y'] + ICON_H, m['h'] - ICON_H - 4
-    ax.text(m['x'] + m['w']/2, top + box_h/2, m['text'],
-            ha='center', va='center', fontsize=fs, color=TXT, fontweight='bold',
-            linespacing=(fs + 3) / fs, zorder=3)
-
-def anchor(m, side):
-    """出/入锚点 = 该边中点外移 1 px（端点压在框线上，视觉上像被框吞掉）"""
-    cx, cy = m['x'] + m['w']/2, m['y'] + m['h']/2
-    return {'top': (cx, m['y']-1), 'bottom': (cx, m['y']+m['h']+1),
-            'left': (m['x']-1, cy), 'right': (m['x']+m['w']+1, cy)}[side]
-
-def route(p0, s0, p1, s1, via=None):
-    """两点 + 出入方向 → 正交折线：垂出垂入走「垂-平-垂」，同列直连；via 非空则全接管"""
-    if via:
-        return [p0] + [(float(a), float(b)) for a, b in via] + [p1]
-    x0, y0 = p0; x1, y1 = p1
-    v0, v1 = s0 in ('top', 'bottom'), s1 in ('top', 'bottom')
-    if v0 and v1:
-        return [p0, p1] if abs(x0-x1) < 0.5 else [p0, (x0, (y0+y1)/2), (x1, (y0+y1)/2), p1]
-    if not v0 and not v1:
-        return [p0, p1] if abs(y0-y1) < 0.5 else [p0, ((x0+x1)/2, y0), ((x0+x1)/2, y1), p1]
-    return [p0, (x0, y1), p1] if v0 else [p0, (x1, y0), p1]
-
-def draw_edge(ax, m0, m1, primary=True, s0='bottom', s1='top', via=None):
-    """主流程=炭墨实线，次要数据流=岩石灰虚线；主体折线一次 plot 保虚线节奏连续，
-    末段（必为直线）交给 FancyArrowPatch 连箭头一起画，免去手写三角几何"""
-    pts = route(anchor(m0, s0), s0, anchor(m1, s1), s1, via)
-    color, ls = (TXT, 'solid') if primary else (GREY, DASH)
-    if len(pts) > 2:
-        ax.plot([p[0] for p in pts[:-1]], [p[1] for p in pts[:-1]], color=color,
-                linewidth=1.2, linestyle=ls, zorder=6, solid_capstyle='butt')
-    ax.add_patch(FancyArrowPatch(pts[-2], pts[-1], arrowstyle='-|>', mutation_scale=15,
-                 color=color, linewidth=1.2, linestyle=ls, shrinkA=0, shrinkB=0, zorder=6.5))
-
-# ---- 内容源：只写"有哪些模块、谁指向谁"，折线坐标交给 route 自动算 ----
-CONTENT = {
-    'canvas': {'w': 800, 'h': 650}, 'font_size': FS, 'title': '问题分析流程图',
-    'modules': [   # x/y 为盒左上角；并行分支同宽同高、列位均分（此例两列 x=80/440，宽 280）
-        {'id': 'prep',   'text': '数据预处理',             'kind': 'config', 'x': 250, 'y': 56,  'w': 300, 'h': 70},
-        {'id': 'algo_a', 'text': '算法模块A\n（子问题一）', 'kind': 'algo',   'x': 80,  'y': 250, 'w': 280, 'h': 110},
-        {'id': 'algo_b', 'text': '算法模块B\n（子问题二）', 'kind': 'algo',   'x': 440, 'y': 250, 'w': 280, 'h': 110},
-        {'id': 'out',    'text': '结果输出',               'kind': 'output', 'x': 250, 'y': 470, 'w': 300, 'h': 70},
-    ],
-    'edges': [     # 默认「下出上入」；一分多/多合一共用中线 → 自动成竖线+横母线+分支
-        {'from': 'prep', 'to': 'algo_a'}, {'from': 'prep', 'to': 'algo_b'},
-        {'from': 'algo_a', 'to': 'out'},  {'from': 'algo_b', 'to': 'out'},
-        {'from': 'out', 'to': 'algo_b', 'primary': False,        # 参数反馈：右侧绕行虚线
-         'from_side': 'right', 'to_side': 'right', 'via': [[780, 505], [780, 305]]},
-    ],
-}
-
-def render(content):
-    W, H = content['canvas']['w'], content['canvas']['h']
-    fs = float(content.get('font_size', FS))
-    mods = {m['id']: m for m in content['modules']}
-    problems = []
-    for m in mods.values():
-        check_module(m, fs, W, H, problems)
-    if problems:                        # 门禁：超框就不出图，改文案或加大盒子后重跑
-        print(f'✗ 容量检查未通过（{len(problems)} 处超框）：')
-        for p in problems:
-            print('  -', p)
-        raise SystemExit(2)
-    fig, ax = setup_canvas(W, H)
-    for m in mods.values():
-        draw_box(ax, m, fs)
-    for e in content['edges']:
-        draw_edge(ax, mods[e['from']], mods[e['to']], e.get('primary', True),
-                  e.get('from_side', 'bottom'), e.get('to_side', 'top'), e.get('via'))
-    if content.get('title'):
-        ax.text(W/2, fs + 8, content['title'], ha='center', va='center',
-                fontsize=fs, color=TXT, fontweight='bold')
-    return fig
-
-save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=True)  # PNG 300DPI + 矢量 PDF
-```
-
-**其余版式（按需另画，本 skill 不内置代码）**
+**其余备选版式（按需另画，本 skill 不内置代码）**
 
 | 版式 | 何时改用 | 一句话要点 |
 | :--- | :--- | :--- |
@@ -1997,7 +2053,7 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 | 三栏阶段流程图 | 强调执行流程推进、决策分支与成果分发 | 中栏实色标题条 + 每块独立色系 |
 | 横版任务流水线图 | 课题拆成任务一…任务四、每步挂做法细节，或答辩用 16:9 整页 | 横版多任务块，块内步骤流水线 |
 
-四者沿用同一套圆角扁盒、三类模块配色与正交连线纪律；若已安装 `mathmodel-diagram` 技能可直接套其模板，否则按本节规范用同一批基元手画。竖版大画布（宽 ≥900 px）压到 A4 单栏会掉到 7 pt 以下，须整页横排或另做精简版。
+四者沿用「通用图形规范」的圆角扁盒、三类模块配色与正交连线纪律；若已安装 `mathmodel-diagram` 技能可直接套其模板，否则按本节规范用同一批基元手画。竖版大画布（宽 ≥900 px）压到 A4 单栏会掉到 7 pt 以下，须整页横排或另做精简版。
 
 > 复杂系统架构图（模块多、层级深）可选用 graphviz（`pip install graphviz`），但需保持同一套样式规范（圆角扁平方框、纹理区分、深灰主箭头、单色线性图标）。
 
@@ -2020,7 +2076,7 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 | 数学公式  | Times New Roman，小四，居中，右侧编号；跨行公式整体居中、编号在右侧 |
 | 图表标题  | 宋体，五号，居中（图下表上）                             |
 | 页码    | 页尾居中，从摘要页（第1页）起连续编号；全文禁止页眉（口径与命令的唯一出处为 §5.0）                     |
-| 总页数   | 正文25-30页，附录不做页数要求                        |
+| 页数     | 按赛事通知（含附录页数要求）；通知无页数限制时不设页数目标，以正文页填充率作排版健康参考 |
 
 #### 排版强制规范
 
@@ -2066,7 +2122,7 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
   - 禁止用无编号的 `$$...$$` 或 `\[...\]` 排版主要公式
 - 长表格使用 `p{宽度}` 或 `tabularx` 控制宽度
 - 添加 `\usepackage{seqsplit}` 处理长英文单词
-- 所有 `\begin{table}` 和 `\begin{figure}` 使用 `[H]` 强制定位
+- `\begin{table}` 和 `\begin{figure}` 默认使用 `[htbp]` 浮动定位，避免页底大片留白；仅当图表必须紧跟对应文字（如紧邻对照）时才用 `[H]`，以正文页填充率衡量留白是否过大
 
 **5. 分页规则（强制执行）**：
 
@@ -2074,7 +2130,7 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 - **正文**：从第2页开始连续编号，各章节之间自然衔接，不强制分页
 - **参考文献**：正文结束后，使用`\newpage`另起一页，页码连续
 - **附录（支撑材料）**：参考文献结束后，使用`\newpage`另起一页，页码连续
-- **禁止**将摘要或关键词挤到第二页；若空间不足，须压缩摘要字数（压回第3章规定的 800-1000 字区间，不得低于下限）
+- **禁止**将摘要或关键词挤到第二页；若空间不足，优先删次要数字、改写长句压缩篇幅（字数按第3章软约束，无硬下限），确保题目+摘要+关键词同页
 
 **6. 数学符号与字体规范**：
 
@@ -2106,46 +2162,51 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 
 **10. 模型假设排版规范（重点关注）**：
 
-- **必须使用三线表**呈现假设，禁止使用逐条列表（`\begin{itemize}`）或纯文字段落
-- 表格列结构：编号 / 假设内容 / 合理性说明（LaTeX 实现中禁止竖线）
-- 表题位于表格**上方**，格式：`表1 模型假设`
-- **编号列**：居中对齐，使用阿拉伯数字（1, 2, 3, ...），加粗
-- **假设内容列**：左对齐，使用完整陈述句，禁止缩写
-- **合理性说明列**：左对齐，须给出物理依据或文献支撑，禁止仅写"合理"
-- 假设条数控制在 **4-6 条**，过少缺乏严谨性，过多冲淡重点
-- 表格前后须有**引导文字和过渡分析**，禁止表格孤立出现
+- **默认用编号列表**（`\begin{enumerate}`）：每条为「**加粗短标签**：完整陈述句，物理依据或文献支撑揉入同一段」，与近年国赛获奖论文（如 2026 B091）惯例一致
+- 条数控制在 **4-6 条**，过少缺乏严谨性，过多冲淡重点
+- 列表间距用 `enumitem` 显式设置：`\begin{enumerate}[topsep=3pt, partopsep=0pt, itemsep=0pt, parsep=3pt]`（Word 转换预处理会剥掉可选参数，见第5章 Word 管线）
+- 列表前后须有**引导文字和过渡分析**，禁止列表孤立出现
 - 每条假设须在正文建模时**显式引用**（如"根据假设3，可忽略XX影响"）
+- 依据不得空洞：禁止只写"该假设合理"，须给出题目条件、物理依据或文献支撑
+- **三线表为备选**：仅当指导教师/赛事惯例明确要求表格，或需并列多列信息（如较长的合理性说明独立成列）时使用；列结构 编号 / 假设内容 / 合理性说明（禁止竖线），表题位于**上方**（`表1 模型假设`），编号列居中，内容与依据列左对齐；表格式同样遵守 4-6 条与显式引用
 
-**正确写法（tabularx，推荐）**：
+**默认写法（编号列表，推荐）**：
 
 ```latex
+\begin{enumerate}[topsep=3pt, partopsep=0pt, itemsep=0pt, parsep=3pt]
+\item \textbf{只考虑主要进出水}：忽略蒸发与渗漏。题目明确只计降雨与排水，短历时内蒸发渗漏量级远小于降雨涨幅。
+\item \textbf{参数时不变}：参数冻结后复用。题目要求同一套参数用于后续问题，采样条件一致。
+% 其余假设按同格式续写，共 4–6 条
+\end{enumerate}
+```
+
+**备选写法（三线表）**：
+
+```latex
+\begin{table}[htbp]
+\centering
+\caption{模型假设}
+\label{tab:assumptions}
 \begin{tabularx}{\textwidth}{c X X}
-% c: 编号居中  X: 自动换行，宽度均分剩余空间
-```
-
-**正确写法（p列，备选）**：
-
-```latex
-\begin{tabular}{c p{5cm} p{6cm}}
-% p{5cm}: 固定宽度自动换行，注意三列总宽不超\textwidth
-```
-
-**禁止写法**：
-
-```latex
-\begin{tabular}{cll}   % l列不换行，长文字必溢出！
+\toprule
+编号 & \multicolumn{1}{c}{假设内容} & \multicolumn{1}{c}{合理性说明} \\
+\midrule
+1 & 假设数据在采集过程中无系统性偏差 & 依据题目说明，数据经标准化预处理 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 ```
 
 **常见假设排版错误（含显示不全防错，最高频排版问题）**：
 
 | 错误类型 | 错误示例 | 正确做法 |
 | -------- | -------- | -------- |
-| 使用列表代替表格 | `\begin{itemize} \item 假设1...` | 使用 `tabular` 三线表 |
-| 表题位置错误 | 表题在表格下方 | 表题在表格**上方** |
-| 合理性说明空洞 | "该假设合理" | "依据文献[1]，XX影响占比<3%，可忽略" |
+| 依据空洞/缺失 | "该假设合理" | 每条假设（列表或表）都给出题目条件、物理依据或文献支撑，如"依据文献[1]，XX影响占比<3%" |
 | 假设未被引用 | 正文中未提及假设 | 建模时显式引用"由假设X可知..." |
-| 含竖线 | `\begin{tabular}{\|c\|l\|l\|}` | `\begin{tabularx}{\textwidth}{c X X}` 配合 `\toprule` 等（长文本自动换行，防溢出） |
-| 文字溢出显示不全 | `\begin{tabular}{cll}` 长文字不换行 | 改用 `tabularx` 的 `X` 列或 `p{宽度}` 列 |
+| 条数失衡 | 只写 2 条或堆 10 条 | 控制在 4-6 条，过多合并次要假设 |
+| 用 `itemize` 无编号 | 正文无法引用"假设3" | 默认用 `enumerate` 编号列表 |
+| 表格式含竖线 | `\begin{tabular}{\|c\|l\|l\|}` | `\begin{tabularx}{\textwidth}{c X X}` 配合 `\toprule` 等（长文本自动换行，防溢出） |
+| 表格文字溢出显示不全 | `\begin{tabular}{cll}` 长文字不换行 | 改用 `tabularx` 的 `X` 列或 `p{宽度}` 列 |
 | 表格超出版心 | 未限制总宽度 | `\begin{tabularx}{\textwidth}{...}` 锁定宽度 |
 | 表格底部被截断 | 假设过多`table`环境不跨页 | 控制在4-6条；必须更多时用`longtable` |
 | 行高不统一 | 换行后单元格错位 | 用 `m{宽度}`（`array`宏包）垂直居中对齐 |
@@ -2153,6 +2214,7 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 **11. PDF 书签与跨页空白**：
 
 - PDF 添加书签目录（加载 `hyperref` 后章节标题自动生成书签），方便评阅人跳转查阅
+- `hyperref` 必须加 `hidelinks`（`\usepackage[hidelinks]{hyperref}`），禁止 `\cite`/`\ref` 在 PDF 中出彩色边框（红框）
 - 避免段末与下一页之间出现大片空白（通过图表位置或文字长度调整）
 
 #### LaTeX模板（精简版）
@@ -2172,10 +2234,12 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 \usepackage{booktabs}                % 三线表
 \usepackage{array}                   % m{}列类型（垂直居中）
 \usepackage{tabularx}                % X列类型（自动宽度换行）
+\usepackage{enumitem}                % 列表间距控制（模型假设编号列表）
 \usepackage{multirow}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}  % 顺序编码制：按正文首引序、连续压缩 [5–7]（选项是 numbers 非 numeric）
+\usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{listings}
@@ -2184,6 +2248,9 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 
 % ========== 西文字体 Times New Roman ==========
 \setmainfont{Times New Roman}        % 西文和数字使用 Times New Roman
+
+% ========== 引用上标（顺序编码制；多引自排序压缩由 natbib 完成） ==========
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
 
 % ========== 页面设置（四边2.5cm） ==========
 \geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
@@ -2225,7 +2292,7 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 \begin{document}
 
 % ========== 第一页：题目 + 摘要 + 关键词（必须同页，页码从本页开始） ==========
-\title{\heiti\fontsize{16}{20}\selectfont 论文题目}
+\title{\heiti\fontsize{16}{20}\selectfont 论文题目}  % 标题单行不换行（禁 \\），实测宽度 < 版心
 \author{}
 \date{}
 \maketitle
@@ -2233,15 +2300,16 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 
 \vspace{0.3cm}
 
-% 摘要（与标题、关键词同一页，手动格式与正文一致）
-\noindent{\heiti\fontsize{14}{18}\selectfont 摘要：}\par
+% 摘要标题：居中独立行「摘　要」（中间 U+3000），不与正文同行
+{\centering\heiti\fontsize{14}{18}\selectfont 摘　要\par}
+\vspace{6pt}
 \setlength{\parindent}{2em}
 \normalsize
-本文针对[问题描述]，综合运用[方法A]、[方法B]和[方法C]，建立了[模型名称]模型，对[核心研究对象]进行了深入研究。
+本文针对[问题描述]，综合运用[方法A]、[方法B]和[方法C]，建立了[模型名称]模型，对[核心研究对象]进行了深入研究。% 每问用 \textbf{} 加粗 2–3 个锚点（引导句+关键数值），只粗数值文字
 
 \vspace{0.2cm}
 
-\noindent{\heiti 关键词：}关键词1；关键词2；关键词3
+\noindent{\heiti 关键词：}关键词1　关键词2　关键词3  % 关键词用全角空格 U+3000 分隔
 
 % ========== 关键词后换页，正文从第2页开始 ==========
 \newpage
@@ -2249,31 +2317,22 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 % ========== 正文内容 ==========
 % 一、问题背景与重述
 % 二、问题分析
-% 三、模型假设
+% 三、模型假设（默认编号列表；表格式为备选，见 §5.10）
 \section{模型假设}
 
-针对本题实际情况，在建模前提出如下假设，如表\ref{tab:assumptions}所示。
+结合题意与物理背景，本文提出如下假设。
 
-\begin{table}[H]
-\centering
-\caption{模型假设}
-\label{tab:assumptions}
-\begin{tabularx}{\textwidth}{c X X}
-\toprule
-编号 & \multicolumn{1}{c}{假设内容} & \multicolumn{1}{c}{合理性说明} \\
-\midrule
-1 & 假设数据在采集过程中无系统性偏差 & 依据题目说明，数据经标准化预处理 \\
-2 & 假设各周期决策相互独立，无跨周期资源传递 & 题目未声明资源可累积，故按独立处理 \\
+\begin{enumerate}[topsep=3pt, partopsep=0pt, itemsep=0pt, parsep=3pt]
+\item \textbf{假设短标签}：完整陈述句，物理依据或文献支撑揉入同一段。
+\item \textbf{假设短标签}：完整陈述句，物理依据或文献支撑揉入同一段。
 % 其余假设按同格式续写，共 4–6 条
-\bottomrule
-\end{tabularx}
-\end{table}
+\end{enumerate}
 
 % 四、符号说明
 % 五、模型建立与求解（若所有问题共用一套数据，则先设"五、数据处理"，本章顺延为第六章，后续章节类推）
 % 六、模型的评价、改进与推广
 
-% ========== 参考文献（另起一页，页码连续） ==========
+% ========== 参考文献（另起一页，页码连续；按正文首引序排列，正文用 \upcite{ref1} 右上角上标） ==========
 \newpage
 \begin{thebibliography}{99}
 \bibitem{ref1} ...
@@ -2288,54 +2347,186 @@ save_fig(render(CONTENT), '../figures/final/fig1_flow_q_overview.png', vector=Tr
 \end{document}
 ```
 
-#### Word 文档后处理模块（python-docx，用于 pandoc 转换后的版式微调）
+#### Word 文档后处理模块（三段管线：预处理 → pandoc → python-docx）
 
-> ⚠️ **角色定位（重要）**：Word 文档由 **pandoc 从 paper.tex 转换生成**（见阶段五生成命令），公式已自动转为 OMML 原生数学格式。下方 python-docx 脚本**仅用于 pandoc 转换后的版式微调**（页眉留空、页码页脚、中西文字体、标题层级与图表标题、三线表核对），**不得用它从头生成全文或手工插入公式**，否则 Word 中将丢失全部数学公式。
+> ⚠️ **角色定位（重要）**：Word 文档由 **pandoc 从预处理后的 `paper_word.tex` 转换生成**，公式自动转为 OMML 原生数学格式。python-docx 脚本**仅用于转换后的版式微调**（页眉留空、页码页脚、中西文字体、标题层级、三线表、公式编号），**不得用它从头生成全文或手工插入公式**，否则 Word 中将丢失全部数学公式。
+
+**三段管线**（在 `paper/` 下执行）：
+
+```bash
+python make_word_tex.py     # ① 预处理：paper.tex -> paper_word.tex
+python -c "import pypandoc; pypandoc.convert_file('paper_word.tex','docx',outputfile='paper.docx',extra_args=['--standalone'])"
+python restyle_word.py      # ③ 后处理：读写 paper.docx
+```
+
+**三个必踩的坑（实测）**：
+
+1. **pandoc 不解析 LaTeX 编号与引用**：`\ref`/`\eqref`/`\cite`/`\upcite` 会原样输出或丢失；`thebibliography` 的 `\bibitem` 编号被吞，`{99}` 还会漏进正文；`enumitem` 的可选参数 `[...]` 会报错或被忽略。必须先用 `make_word_tex.py` 把编号/引用解析成字面文本。
+2. **`set_cjk_font` 的 `bold` 默认值会抹掉粗体**：默认 `bold=False` 会把 pandoc 保留的粗体（摘要锚点、假设短标签）全部去掉；必须是 `bold=None`，只在显式传值时改粗细。
+3. **Word 原生细节**：display math 须转为 inline math + 制表位（中 8 cm / 右 16 cm）放原生编号 `(N)`；标题与题目去掉 pandoc 默认蓝色；页眉空、页脚 PAGE 域；表格走三线表、文本型表首列居中其余左对齐；A4 / 四边 2.5 cm；行距与 PDF 同参数。
+
+**验收**：用 Word COM 导出 PDF 与 LaTeX PDF 逐项核对同构（页数、图数、OMML 公式内的全精度数值），不能只看 docx 能否打开。
+
+**`make_word_tex.py`（预处理脚本）**：
 
 ```python
+# -*- coding: utf-8 -*-
+r"""paper.tex -> paper_word.tex：供 pandoc 转换的预处理。
+pandoc 不解析 \ref/\eqref/\cite/\upcite 与 \bibitem 编号，
+这里把编号与引用一律解析为字面文本，并剥掉 pandoc 不认的 LaTeX 细节。"""
+import io, re
+
+src = io.open('paper.tex', encoding='utf-8').read()
+
+# 1) 采集图表式编号（按出现顺序；前提：正文无手写 \setcounter 改号）
+eq_n, tab_n, fig_n = {}, {}, {}
+for i, m in enumerate(re.finditer(r'\\label\{(eq:[^}]+)\}', src), 1):
+    eq_n[m.group(1)] = i
+for i, m in enumerate(re.finditer(r'\\label\{(tab:[^}]+)\}', src), 1):
+    tab_n[m.group(1)] = i
+for i, m in enumerate(re.finditer(r'\\label\{(fig:[^}]+)\}', src), 1):
+    fig_n[m.group(1)] = i
+
+out = src
+
+# 2) \upcite{ref1,ref2,ref3} -> \textsuperscript{[1,2,3]}（排序并把连续序号压缩为 1–3）
+bib_n = {m.group(1): i for i, m in enumerate(re.finditer(r'\\bibitem\{([^}]+)\}', src), 1)}
+def cite_repl(m):
+    ns = sorted(bib_n[k.strip()] for k in m.group(1).split(','))
+    runs = []
+    for n in ns:
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    s = ','.join(str(a) if a == b else '%d–%d' % (a, b) for a, b in runs)
+    return '\\textsuperscript{[%s]}' % s
+
+out = re.sub(r'\\newcommand\{\\upcite\}[^\n]*\n', '', out)
+out = re.sub(r'\\upcite\{([^}]+)\}', cite_repl, out)
+
+# 3) 剥掉 enumitem 可选参数（pandoc 不识别 [topsep=...]）
+out = re.sub(r'(\\begin\{enumerate\})\[[^\]]*\]', r'\1', out)
+
+# 4) 摘要/关键词的样式包装改纯文本标签（pandoc 会丢样式或报错）
+out = re.sub(r'\{\\centering\\heiti\\fontsize\{14\}\{18\}\\selectfont\s*(摘\s*要)\\par\}',
+             r'\1\\par', out)
+out = out.replace(r'\noindent{\heiti 关键词：}', r'\noindent 关键词：')
+
+# 5) \eqref -> (n)，\ref -> n，\path|...| -> \texttt{...}，\symbfit -> \boldsymbol，删 \label
+out = re.sub(r'\\eqref\{([^}]+)\}', lambda m: '(%d)' % eq_n[m.group(1)], out)
+out = re.sub(r'\\path\|([^|]+)\|', lambda m: '\\texttt{' + m.group(1) + '}', out)
+out = out.replace('\\symbfit{', '\\boldsymbol{')
+out = re.sub(r'\\ref\{([^}]+)\}',
+             lambda m: str(tab_n.get(m.group(1), fig_n.get(m.group(1), 0))), out)
+out = re.sub(r'\\label\{(?:eq|tab|fig):[^}]+\}\n?', '', out)
+
+# 6) 章节号写死为字面文本（pandoc 不执行 \thesection 的中文编号）
+cn = '一二三四五六七八九十'
+sec = sub = subsub = 0
+res = []
+for ln in out.split('\n'):
+    m = re.match(r'\\section\{(.+)\}', ln)
+    if m:
+        sec += 1; sub = 0; subsub = 0
+        ln = '\\section{%s、%s}' % (cn[sec - 1], m.group(1))
+    m = re.match(r'\\subsection\{(.+)\}', ln)
+    if m:
+        sub += 1; subsub = 0
+        ln = '\\subsection{%d.%d %s}' % (sec, sub, m.group(1))
+    m = re.match(r'\\subsubsection\{(.+)\}', ln)
+    if m:
+        subsub += 1
+        ln = '\\subsubsection{%d.%d.%d %s}' % (sec, sub, subsub, m.group(1))
+    res.append(ln)
+out = '\n'.join(res)
+
+# 7) 图/表题加"图N "/"表N "字面编号（pandoc 不解析 \caption 编号）
+fig_i = tab_i = 0
+env = None
+res = []
+for ln in out.split('\n'):
+    if ln.startswith('\\begin{figure}'):
+        env = 'figure'
+    elif ln.startswith('\\begin{table}'):
+        env = 'table'
+    elif ln.startswith('\\end{figure}') or ln.startswith('\\end{table}'):
+        env = None
+    m = re.match(r'\\caption\{(.+)\}', ln)
+    if m and env:
+        if env == 'figure':
+            fig_i += 1
+            ln = '\\caption{图%d %s}' % (fig_i, m.group(1))
+        else:
+            tab_i += 1
+            ln = '\\caption{表%d %s}' % (tab_i, m.group(1))
+    res.append(ln)
+out = '\n'.join(res)
+
+# 8) thebibliography 展成 [n] 段落（避免 pandoc 吞 \bibitem 编号、把 {99} 漏进正文）
+mb = re.search(r'\\begin\{thebibliography\}\{99\}(.*?)\\end\{thebibliography\}', out, re.S)
+entries = re.split(r'\\bibitem\{[^}]+\}', mb.group(1))[1:]
+bib_paras = ['[%d] %s' % (n, ' '.join(e.split())) for n, e in enumerate(entries, 1)]
+out = out[:mb.start()] + '\\section*{参考文献}\n\n' + '\n\n'.join(bib_paras) + out[mb.end():]
+
+io.open('paper_word.tex', 'w', encoding='utf-8').write(out)
+print('eq/tab/fig counts:', len(eq_n), len(tab_n), len(fig_n))
+print('captions numbered: fig', fig_i, 'tab', tab_i)
+```
+
+**`restyle_word.py`（后处理脚本）**：
+
+```python
+# -*- coding: utf-8 -*-
+"""pandoc 转换后的 paper.docx 版式微调：仅调整既有内容样式，不新增段落/表格。
+目标值以第5章「页面设置」表为唯一出处。"""
 from docx import Document
-from docx.shared import Pt, Cm
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Pt, Cm, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
+DOC = 'paper.docx'
+TEXT_TABLES = {0, 1, 11}  # 文本型表（假设/符号/附录A）：首列居中其余左对齐；其余数值表全居中；按实际表序改
 
-def set_cjk_font(run, font_name='宋体', size=Pt(12), bold=False, latin='Times New Roman'):
-    """统一设置中西文字体与字号：中文用 font_name，西文/数字用 latin
-    （默认 Times New Roman，依第5章"页面设置"表；先设西文名确保 rPr/rFonts 存在，再设中文名）"""
+
+def is_code_run(run):
+    name = run.style.name if run.style is not None else ''
+    return name == 'Verbatim Char' or name.endswith('Tok')
+
+
+def set_cjk_font(run, font_name='宋体', size=Pt(12), bold=None, latin='Times New Roman'):
+    """bold 默认 None：保留 pandoc 生成的粗体；传 bool 才显式改粗细（旧写法 bold=False 会抹掉粗体）"""
     run.font.name = latin
     run._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
     run.font.size = size
-    run.bold = bold
+    if bold is not None:
+        run.bold = bold
 
 
 def set_three_line_table(table):
-    """设置三线表样式：顶线粗、底线粗、表头下线细，无竖线"""
+    """三线表样式：顶线粗、底线粗、表头下线细，无竖线"""
     tbl = table._tbl
     tblPr = tbl.tblPr
     if tblPr is None:
         tblPr = OxmlElement('w:tblPr')
         tbl.insert(0, tblPr)
-    # 删除默认边框
     borders = OxmlElement('w:tblBorders')
     for edge in ('top', 'bottom', 'left', 'right', 'insideV', 'insideH'):
-        elem = OxmlElement(f'w:{edge}')
+        elem = OxmlElement('w:' + edge)
         elem.set(qn('w:val'), 'none')
         elem.set(qn('w:sz'), '0')
         elem.set(qn('w:space'), '0')
         elem.set(qn('w:color'), '000000')
         borders.append(elem)
-    # 顶线（粗 1.5pt）
     top = borders.find(qn('w:top'))
     top.set(qn('w:val'), 'single')
     top.set(qn('w:sz'), '12')
-    # 底线（粗 1.5pt）
     bottom = borders.find(qn('w:bottom'))
     bottom.set(qn('w:val'), 'single')
     bottom.set(qn('w:sz'), '12')
     tblPr.append(borders)
-    # 表头行底部加细线（0.5pt）
     if len(table.rows) > 1:
         for cell in table.rows[0].cells:
             tcPr = cell._tc.get_or_add_tcPr()
@@ -2349,27 +2540,50 @@ def set_three_line_table(table):
             tcPr.append(cell_borders)
 
 
-def set_cell_center(cell, text=None, font_name='宋体', font_size=Pt(12)):
-    """设置单元格文字上下左右居中（text=None 时仅调整既有内容样式，不重建内容）"""
-    if text is not None:
-        cell.text = ''
-    p = cell.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER  # 水平居中
-    if text is None:
-        for r in p.runs:
-            set_cjk_font(r, font_name, font_size)
-    else:
-        run = p.add_run(text)
-        set_cjk_font(run, font_name, font_size)
-    cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER  # 垂直居中
+def has_display_math(p):
+    return p._p.find('.//' + qn('m:oMathPara')) is not None
 
 
-def restyle_word_paper(doc_path='../paper/paper.docx'):
-    """pandoc 转换后的版式微调：仅调整既有内容的样式（页边距/页眉页脚/字体/三线表），
-    禁止 add_paragraph/add_table 新增或重建任何内容，否则会在 pandoc 文档后追加重复全文"""
-    doc = Document(doc_path)  # 读取 pandoc 转换结果
+def number_display_math(doc):
+    """display math -> inline math + 中 8cm / 右 16cm 制表位，段尾追加原生编号 (N)"""
+    n = 0
+    for para in doc.paragraphs:
+        omp = para._p.find(qn('m:oMathPara'))
+        if omp is None:
+            continue
+        n += 1
+        om = omp.find(qn('m:oMath'))
+        para._p.replace(omp, om)
+        r_pre = OxmlElement('w:r')
+        r_pre.append(OxmlElement('w:tab'))
+        om.addprevious(r_pre)
+        r_post = OxmlElement('w:r')
+        rpr = OxmlElement('w:rPr')
+        rf = OxmlElement('w:rFonts')
+        rf.set(qn('w:ascii'), 'Times New Roman')
+        rf.set(qn('w:hAnsi'), 'Times New Roman')
+        rpr.append(rf)
+        sz = OxmlElement('w:sz')
+        sz.set(qn('w:val'), '24')
+        rpr.append(sz)
+        r_post.append(rpr)
+        r_post.append(OxmlElement('w:tab'))
+        t = OxmlElement('w:t')
+        t.text = '(%d)' % n
+        r_post.append(t)
+        om.addnext(r_post)
+        pf = para.paragraph_format
+        pf.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        pf.first_line_indent = Cm(0)
+        pf.space_before = Pt(6)
+        pf.space_after = Pt(6)
+        pf.tab_stops.add_tab_stop(Cm(8.0), WD_TAB_ALIGNMENT.CENTER)
+        pf.tab_stops.add_tab_stop(Cm(16.0), WD_TAB_ALIGNMENT.RIGHT)
+    return n
 
-    # ---- 页面设置：A4，四边2.5cm；页眉留空；页脚居中页码 ----
+
+def restyle():
+    doc = Document(DOC)
     for section in doc.sections:
         section.page_width = Cm(21.0)
         section.page_height = Cm(29.7)
@@ -2377,16 +2591,17 @@ def restyle_word_paper(doc_path='../paper/paper.docx'):
         section.bottom_margin = Cm(2.5)
         section.left_margin = Cm(2.5)
         section.right_margin = Cm(2.5)
-        # 页眉必须留空（匿名规范）
-        for p in section.header.paragraphs:
+        for p in section.header.paragraphs:          # 页眉必须留空（匿名规范）
             p.text = ''
-        # 页脚：居中页码（插入 PAGE 域，Word 打开时自动更新）
         footer = section.footer
         footer.is_linked_to_previous = False
         fp = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph()
         fp.text = ''
         fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = fp.add_run()
+        run.font.name = 'Times New Roman'
+        run.font.size = Pt(12)
+        run._element.rPr.rFonts.set(qn('w:eastAsia'), '宋体')
         fld_begin = OxmlElement('w:fldChar')
         fld_begin.set(qn('w:fldCharType'), 'begin')
         instr = OxmlElement('w:instrText')
@@ -2397,69 +2612,119 @@ def restyle_word_paper(doc_path='../paper/paper.docx'):
         for el in (fld_begin, instr, fld_end):
             run._element.append(el)
 
-    # ---- 遍历既有段落，按样式/内容特征微调（不新增任何段落） ----
+    in_abstract = False
     for para in doc.paragraphs:
         text = para.text.strip()
-        if not text:
-            continue
-        style_name = para.style.name if para.style is not None else ''
-        if style_name.startswith('Title'):            # 论文题目：三号黑体居中
+        style = para.style.name if para.style is not None else ''
+        if style == 'Title':
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            para.paragraph_format.space_after = Pt(12)
             for r in para.runs:
-                set_cjk_font(r, '黑体', Pt(16), bold=True)
-        elif style_name.startswith('Heading 1'):      # 一级标题：四号黑体居中
+                set_cjk_font(r, '黑体', Pt(16), bold=False)
+                r.font.color.rgb = RGBColor(0, 0, 0)
+        elif style == 'Heading 1':
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            para.paragraph_format.space_before = Pt(14)
+            para.paragraph_format.space_after = Pt(8)
             for r in para.runs:
-                set_cjk_font(r, '黑体', Pt(14), bold=True)
-        elif style_name.startswith(('Heading 2', 'Heading 3')):
-            # 二/三级标题：小四黑体左对齐（第5章"页面设置"表），不得落入正文分支
+                set_cjk_font(r, '黑体', Pt(14), bold=False)
+                r.font.color.rgb = RGBColor(0, 0, 0)
+            if text.startswith(('一、', '参考文献', '附录')):
+                para.paragraph_format.page_break_before = True
+        elif style in ('Heading 2', 'Heading 3'):
             para.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            para.paragraph_format.space_before = Pt(10 if style == 'Heading 2' else 8)
+            para.paragraph_format.space_after = Pt(5 if style == 'Heading 2' else 4)
             for r in para.runs:
-                set_cjk_font(r, '黑体', Pt(12), bold=True)
-        elif 'Caption' in style_name:                 # 图题/表题（pandoc 的 Caption/Image Caption/Table Caption）：五号宋体居中
+                set_cjk_font(r, '黑体', Pt(12), bold=False)
+                r.font.color.rgb = RGBColor(0, 0, 0)
+        elif style in ('Image Caption', 'Table Caption', 'Caption'):
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            para.paragraph_format.space_before = Pt(6)
+            para.paragraph_format.space_after = Pt(6)
             for r in para.runs:
                 set_cjk_font(r, '宋体', Pt(10.5))
-        elif text.startswith('摘要'):                  # 摘要标签段：四号黑体
-            for r in para.runs:
-                set_cjk_font(r, '黑体', Pt(14), bold=True)
-        else:                                          # 正文：小四宋体，1倍行距，首行缩进2字符
+                r.italic = False
+                r.font.color.rgb = RGBColor(0, 0, 0)
+        elif style == 'Captioned Figure':
+            para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            para.paragraph_format.first_line_indent = Cm(0)
+        elif style == 'Source Code':
+            para.paragraph_format.first_line_indent = Cm(0)
+        elif (para._p.find(qn('m:oMath')) is not None
+              and len(para.paragraph_format.tab_stops) > 0):
+            pass  # 已编号的独立公式段，格式已在 number_display_math 设定
+        elif has_display_math(para):
+            para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            para.paragraph_format.first_line_indent = Cm(0)
             para.paragraph_format.line_spacing = 1
+        elif text == '摘　要':
+            in_abstract = True
+            para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            para.paragraph_format.first_line_indent = Cm(0)
+            para.paragraph_format.space_after = Pt(6)
+            for r in para.runs:
+                set_cjk_font(r, '黑体', Pt(14), bold=False)
+        elif text.startswith('摘要：'):
+            for r in para.runs:                          # 行内标签「摘要：」段：四号黑体
+                set_cjk_font(r, '黑体', Pt(14), bold=None)
+        elif text.startswith('关键词：'):
+            in_abstract = False
+            para.paragraph_format.first_line_indent = Cm(0)
+            for r in list(para.runs):
+                r._element.getparent().remove(r._element)
+            r1 = para.add_run('关键词：')
+            set_cjk_font(r1, '黑体', Pt(12), bold=False)
+            r2 = para.add_run(text[len('关键词：'):])
+            set_cjk_font(r2, '宋体', Pt(12))
+        elif text:
+            para.paragraph_format.line_spacing = 1
+            para.paragraph_format.space_after = Pt(0)
             para.paragraph_format.first_line_indent = Cm(0.85)
             for r in para.runs:
+                if is_code_run(r):
+                    r.font.size = Pt(12)
+                    continue
                 set_cjk_font(r, '宋体', Pt(12))
-    
-    # ---- 既有表格统一三线表样式 + 单元格对齐按 §5.10（不新建表格） ----
-    for table in doc.tables:
+
+    n_eq = number_display_math(doc)
+    for ti, table in enumerate(doc.tables):
         set_three_line_table(table)
         for row in table.rows:
             for idx, cell in enumerate(row.cells):
                 cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
                 for p in cell.paragraphs:
-                    # 首列（编号/符号）居中、其余列左对齐（§5.10 假设表口径，全文表格统一沿用）
-                    p.alignment = (WD_ALIGN_PARAGRAPH.CENTER if idx == 0
-                                   else WD_ALIGN_PARAGRAPH.LEFT)
+                    if ti in TEXT_TABLES:                # 文本型表：首列居中、其余左对齐
+                        p.alignment = (WD_ALIGN_PARAGRAPH.CENTER if idx == 0
+                                       else WD_ALIGN_PARAGRAPH.LEFT)
+                    else:                                # 数值表：全居中
+                        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p.paragraph_format.first_line_indent = Cm(0)
+                    for r in p.runs:
+                        if is_code_run(r):
+                            r.font.size = Pt(10.5)
+                            continue
+                        set_cjk_font(r, '宋体', Pt(10.5))
+    doc.save(DOC)
+    print('restyle done:', DOC, '| numbered equations:', n_eq)
 
-    # 保存（覆盖写回 pandoc 结果）
-    doc.save(doc_path)
-    print(f'Word 版式微调完成：{doc_path}')
 
-# 执行微调（在 code/ 目录下运行，读写 ../paper/paper.docx）
-restyle_word_paper()
+restyle()
 ```
 
 **Word文档格式要点**：
 
 - 中文字体设置：`run._element.rPr.rFonts.set(qn('w:eastAsia'), '字体名')`
 - 西文字体：Times New Roman（`set_cjk_font` 的 `latin` 参数默认值，与中文字体分离设置，不再跟随宋体/黑体）
-- 行距：1倍（`paragraph_format.line_spacing = 1`）
-- 首行缩进：2字符（约0.85cm）
+- **粗体保留**：`set_cjk_font` 的 `bold=None` 才不覆盖 pandoc 的粗体；显式传 `False` 会抹掉摘要锚点与假设短标签的粗体
+- 行距：1倍（`paragraph_format.line_spacing = 1`）；首行缩进：2字符（约0.85cm）
 - 上述字体/字号/行距/缩进的**目标值以本章"页面设置"表为唯一出处**，脚本只负责按该表落地，不另立数值
 - **分页沿用 pandoc 结果**：后处理禁止 `add_paragraph`/`add_table`/`add_page_break` 新增任何内容，仅调整既有样式
 - **页眉必须留空、页码页脚居中、匿名要求**：判据见 §5.0，本节不重述适用范围与命令
-- **公式必须为 Word 原生数学格式（OMML）**：居中、可在 Word 公式编辑器中编辑；**禁止用普通文本或图片模拟公式**
+- **公式必须为 Word 原生数学格式（OMML）**：居中、可在 Word 公式编辑器中编辑；**禁止用普通文本或图片模拟公式**；display math 用 `number_display_math` 转为 inline + 制表位编号，保留原生变量编号 `(N)`
 - **检测量公式全文只出现一次完整定义**，后续仅引用指标名+数值（指标清单与判据见第3章"公式使用规范"）
-- **已知限制**：pandoc 对 ctex/xelatex 专用宏包解析有限，转换前需用 pandoc 支持的等价写法或轻量预处理（如临时替换 ctex 为 CJK 包），转换后必须核对并修正中文字体/字号与三线表，再执行第7章"PDF 与 Word 格式一致性检查"
+- **预处理必备**：`make_word_tex.py` 先解析 `\ref`/`\eqref` 为字面编号、`\upcite` 为 `\textsuperscript{[n]}`（多引排序压缩为 `[1,2]`/`[5–7]`）、`thebibliography` 展为 `[n]` 段落、剥 `enumitem` 可选参数；否则 pandoc 输出的 Word 丢引用、漏 `{99}`、编号缺失
+- **已知限制**：pandoc 对 ctex/xelatex 专用宏包解析有限；按上述三段管线预处理并后处理后，仍须用 Word COM 导出 PDF 与 LaTeX PDF 核对同构（页数、图数、OMML 内全精度数值），再执行第7章"PDF 与 Word 格式一致性检查"
 
 ***
 
@@ -2501,6 +2766,18 @@ restyle_word_paper()
 学位论文：[序号] 作者. 篇名[D]. 保存地: 保存单位, 年份.
 网页：[序号] 作者. 题名[EB/OL]. (发布日期)[引用日期]. URL.
 ```
+
+#### 引用体例（顺序编码制 + 正文上标）
+
+- **编号规则**：顺序编码制——参考文献按正文首次引用顺序编号；`.tex` 中 `\bibitem` 排列顺序 = 正文首引序，tex key 与显示序号解耦（调整顺序只动 `\bibitem` 排列）
+- **正文上标**：引用一律放右上角上标，写 `\upcite{ref1}`、多引 `\upcite{ref1,ref2,ref3}`；多篇排序并把连续序号压缩为 `[5–7]`（不写平排 `[1-3]`）
+- **natbib 配置**（LaTeX 模板已含）：
+  ```latex
+  \usepackage[numbers,sort&compress]{natbib}
+  \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+  ```
+- **natbib 坑**：选项名是 `numbers` 不是 `numeric`；`bibrangesep` 不存在（区间压缩由 `sort&compress` 控制）；`super` 模式会丢方括号，因此用 `numbers` + 自定义 `\upcite` 实现右上角上标
+- 第7章自检与第8章评分按 GB/T 7714 + 上述体例核对
 
 #### 引用数量建议
 
@@ -2611,6 +2888,9 @@ Google Scholar **不作为必需入口**：无公开 API 且对自动访问拦�
 
 - 摘要数值 = 正文表格数值（精确到同一小数位）
 - 摘要方法名 = 正文模型名 = 代码实现名
+- 题目单行不换行（禁 `\\`），与摘要、关键词同页（§3 摘要格式规范）
+- 「摘　要」为居中独立行（U+3000 空格），关键词用全角空格分隔（§3 摘要格式规范）
+- 每问有 2–3 个加粗锚点（引导句 + 关键数值），只粗数值文字、数学符号未加粗（§3 摘要格式规范）
 
 #### [严重] 模型选择理由
 
@@ -2643,7 +2923,8 @@ Google Scholar **不作为必需入口**：无公开 API 且对自动访问拦�
 
 - 图表编号连续，无跳跃
 - 图题在下，表题在上（§5.7）
-- 三线表格式（无竖线）（§5.7）
+- 三线表格式（无竖线）（§5.7）；模型假设默认编号列表（加粗短标签+冒号+依据），用表时须三线表（§5.10）
+- PDF 无超链接彩色边框（红框）：`hyperref` 已加 `hidelinks`（§5.11）
 - 第二章必须含问题分析图（流程图/技术路线图），符合第4章"流程图专项规范"
 - 性能对比图坐标轴从 0 起始；折线图同图曲线≤5条
 - 多组图形按 Nature 三职责取色（身份色 + `TONE_RAMP` 明度/透明度区分），灰度打印可辨识（不默认斜线/圆点纹理）
@@ -2740,7 +3021,8 @@ Google Scholar **不作为必需入口**：无公开 API 且对自动访问拦�
 | 数值结果与正文表格不一致 | 每处 -5 |
 | 缺少具体数值结果（仅定性描述） | -8 |
 | 未体现问题间递进关系 | -5 |
-| 字数超出 800-1000 字范围 | -3 |
+| 摘要溢出到第二页（题目+摘要+关键词未同页） | -3 |
+| 每问缺加粗锚点（引导句/关键数值未加粗，或数学符号被加粗） | 每问 -1 |
 | 摘要未写出误差/不确定度结论 | -4（仅判**摘要是否陈述**；正文是否实做归"算法/模型正确性"维度） |
 
 **2. 算法/模型正确性（20分）**
@@ -2794,8 +3076,8 @@ Google Scholar **不作为必需入口**：无公开 API 且对自动访问拦�
 | 图题/表题位置错误（图下表上） | 每处 -1 |
 | 非三线表格式（含竖线） | -2 |
 | 编译报错或文字超出纸张 | -3 |
-| 模型假设未用三线表（用列表/纯文字） | -2 |
-| 假设合理性说明空洞（仅写"合理"） | 每处 -1 |
+| 模型假设排版不符合惯例（默认编号列表：加粗短标签+冒号+依据；表格式须三线表，表题在上） | -2 |
+| 假设依据空洞（仅写"合理"或无依据说明） | 每处 -1 |
 | 假设条数不在4-6条范围 | -1 |
 | 正文中未显式引用假设编号 | -2 |
 | 跨行公式未居中或右侧缺编号 | 每处 -1 |
@@ -2976,9 +3258,10 @@ Google Scholar **不作为必需入口**：无公开 API 且对自动访问拦�
 | 折线图曲线过多难区分 | 同图≤5条，线型+标记区分，超限分图         |
 | 性能对比图Y轴不从0起 | 强制 `ax.set_ylim(0, ...)`，避免视觉误导    |
 | 黑白打印分不清组别 | 身份色 + `TONE_RAMP` 明度/透明度区分；多组年份可用横线/竖线纹理 |
-| 文字超出纸张    | 使用 seqsplit，tabularx，[H]定位         |
+| 文字超出纸张    | 使用 seqsplit，tabularx，图表默认 `[htbp]` 浮动（仅必须紧跟时用 `[H]`） |
+| PDF 中引用出现红框 | `hyperref` 加载时加 `hidelinks`（§5.11） |
 | caption报错 | 使用 font=small，禁止 font={font=10.5pt} |
-| 假设用列表非表格   | 改用 tabular 三线表，表题在上方，含合理性说明        |
+| 模型假设默认写法 | 用 `enumerate` 编号列表（加粗短标签+冒号+依据，`enumitem` 设间距）；表格式为备选，用时须三线表、表题在上方 |
 | 假设表格显示不全   | `tabular`的`l`列不换行，改用`tabularx`的`X`列  |
 | 正文AI痕迹过重（模板腔/套话/衔接生硬） | 见第3章"正文语言表述规范"：直入主题、衔接句带信息量、结论个性化 |
 | Word中公式显示为普通文本/乱码 | 用 pandoc 从 paper.tex 生成 .docx，公式自动转 OMML 原生数学格式 |
