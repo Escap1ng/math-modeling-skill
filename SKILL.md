@@ -799,7 +799,7 @@ out = list(forecaster.predict_batch(
 
 1. **核心结论**：一句话写出本问图表要证明的结论（读者扫读 3 秒应得出的判断，含关键数值方向）。写不出这句话，说明分析还没做完，先回阶段三/四，不许先画图
 2. **证据链**：每张图对应一个独立子问题，逐图写明"这张图回答什么 → 用什么数据 → 为何选此图型"；图型由数据结构与结论决定（呼应「图型创新与跨图统一」），不是由模板库存决定
-3. **数量与主次**：图数 = 独立子问题数，且不低于下方「强制要求」的数量下限；多子图组合时指定唯一 hero 面板（承载核心结论，面积约为陪衬面板的 1.2–1.5 倍，置左上或中央，用全饱和主色；陪衬走 `TONE_RAMP` 降饱和）
+3. **数量与主次**：图数 = 独立子问题数，且不低于下方「强制要求」的数量下限；多子图组合时指定唯一 hero 面板（承载核心结论，面积约为陪衬面板的 1.2–1.5 倍，置左上或中央，用主色实色；陪衬走 `TONE_RAMP` 降调）
 
 **第二步 · 反冗余审计（逐对检查，命中即合并或替换）**
 
@@ -818,18 +818,18 @@ out = list(forecaster.predict_batch(
 
 **第三步 · 取模板优先级（Copy-First，禁止守着模板重写简化版）**
 
-1. 先查「推荐图表类型」表与 `plot_templates.py`／「高频图表代码模板」：命中即**整段复制调用**，只改数据入口与图题文字，不改布局、配色、标注逻辑
+1. 先查「选图决策表」与 `plot_templates.py`／「高频图表代码模板」：命中即**整段复制调用**，只改数据入口，不改布局、配色、标注逻辑（图内默认无标题，结论写进 LaTeX 图注）
 2. 列名/口径不同但数据结构相同 → 只做**数据映射适配**（改列名、分组列、数据路径），视觉系统原样保留；映射关系写进脚本注释
 3. 结构不匹配或无模板 → 按「图型创新与跨图统一」现绘，样式仍全部取自 `plot_style.py`
 4. 借鉴外部图型资产时按三类参数继承：**硬参数**（透明度、线宽、点大小、带宽、层叠比例——逐字照抄）、**比例参数**（字号、尺寸——换算到本 skill 的 `FS_*` 与 `FIG_*` 档位）、**逻辑参数**（图例开关、网格开关、统计标注格式——照抄行为）；配色一律换成本 skill 语义色板，**不得引入外部 hex**
 
 #### 强制要求
 
-- **每道小题至少1张彩色图**（建议2-3张）
+- **每道小题至少 1 张彩色图**（下限；确有多个独立子问题时 2-3 张，判据见下方「选图决策表」与「选图论证与反冗余审计」）
 - **第二章问题分析必须插入问题分析图**：至少1张流程图/技术路线/系统架构图，展示整体解决思路（绘制规范详见第4章"流程图专项规范"）
-- **全文图片数量**：全文合计不低于 4 张、建议 6 张以上；当小问数多于 4 时，上一条"每问至少 1 张"更严，以它为准。同一小问有必要时可多插入几张（如多组对比、多阶段结果）
+- **全文图片数量**：合计不低于 4 张；当小问数多于 4 时以"每问至少 1 张"为准。同一小问有多张时，每张必须对应不同的独立子问题（不为凑数拆图，也不把多个子问题硬压成一张）
 - **插入位置合适**：图片须紧邻其对应分析文字就近插入（图题在图下方），随分析段落"边叙述边配图"或"先分析后配图"，**禁止**把所有图片集中堆放在章节末尾或文末；每张图前后必须有文字引导与解读，禁止图表孤立出现
-- **图型跟随数据结构，匹配时优先高端效果**：图表类型由数据结构与表达目标决定；数据适用时优先采用三维曲面图、热力图、等高线图、网络/关系图、平行坐标图等高级优质图表提升表现力（详见下方推荐图表类型表与「图型创新与跨图统一」）；**图库不是边界**——表内与模板覆盖不到的图型按结论需要现绘，不必硬套最接近的模板；基础图型（折线/柱状/饼）仍是表达主力，禁止为视觉效果强行升级图型（如收敛曲线强改三维曲面）
+- **图型跟随数据结构**：图表类型由数据结构与表达目标决定；数据结构与结论匹配时可采用三维曲面、热力图、等高线、网络/关系、平行坐标等表现力更强的图型（查下方「选图决策表」与「图型创新与跨图统一」）；**图库不是边界**——表内与模板覆盖不到的图型按结论需要现绘，不必硬套最接近的模板；基础图型（折线/柱状/条形）仍是表达主力，禁止为视觉效果强行升级图型（如收敛曲线强改三维曲面）
 - **组合图规范**：双轴图（同一主题的多量纲指标同图，如左右轴分别表示数值与占比/速率）**可以使用**；**禁止将多张不相干图硬凑成组合图**——多子图组合仅限同主题的关联子图（如拟合图+残差图、多方法对比），每个子图须在正文中分别解读
 - **图内文字防重叠**：图例不遮挡数据（frameon=False 或指定位置）；坐标轴标签过长时旋转/换行；数据点标注自动避让（offset/bbox/adjustText）；密集数据仅标注关键点，禁止文字互相重叠遮挡
 - **数值标注默认不加**：逐点数值/标签默认不标（小样本也不默认全标）；仅用户明确要求且确认不碰撞时才加，出现文字重叠或折线更难读则撤掉
@@ -838,8 +838,8 @@ out = list(forecaster.predict_batch(
 - **所有图表必须具备出版级质量**（全文 DPI 口径的**唯一出处**：阶段二目录规范与阶段四代码规范均引用本条，不另立数值）：分辨率≥300 DPI，矢量格式优先；密度类图（大规模散点/hexbin/3D曲面）可降至 200 DPI，线条/柱状类优先矢量 PDF（分级策略见 plot_style.py 说明）
 - **预览与正式版同品质**：调试/预览图（含 `figures/tmp/`、示范图）与交付图同一品质——一律 `savefig.dpi=300` 保存（密度类图可按分级策略降至 200），禁止生成低分辨率预览图
 - **全局-局部互补**：时序类结果应附关键时段局部放大图；分配/调度类结果应附关键资源利用率视图，与全局图互补，避免局部特征被遗漏
-- **图幅预算**：数据图高度 ≤9 cm；按「LaTeX 插入宽度 ÷ 画布宽」换算等效字号，印刷等效字号 ≥8.5 pt（画布插半版心时按缩放倍率倒数放大出图字号）；禁止图内重复大标题（结论写进图注）；图例优先移轴外下方
-- **压缩优先级**：先压画布尺寸（改 `figsize` 的高度），再调字号，不改图型；`box_aspect` 不改外廓、压矮必须改画布高；`bbox_inches='tight'` 会被大标题/图例撑住，裁边前先移出
+- **图幅预算（字号与高度的唯一出处）**：默认**成品插入高度 ≤9 cm**（版心宽按 16 cm 计）。成品高 = 画布高(in) × 2.54 × 插入宽 ÷ 画布宽；缩放系数 = 插入宽(cm) ÷ 画布宽(cm)，印刷等效字号 = 画布字号 × 缩放系数 ≥8.5 pt。算例：6.3×4.0 in 画布插 0.86 版心 → 成品高 8.74 cm；缩放 0.86 时 9.5 pt 印后仅 8.2 pt，须把画布字号调到 ≥9.9 pt（或整体按比例放大 `FS_*`）。禁止图内重复大标题（结论写进图注）；图例优先移轴外下方
+- **压缩优先级**：先压画布尺寸（改 `figsize` 的高度），再按缩放系数放大画布字号，不改图型；`box_aspect` 不改外廓、压矮必须改画布高；`bbox_inches='tight'` 会被图例/长标注撑住，裁边前先把图例移出
 
 #### 渲染前数据门禁与出图后质检（强制）
 
@@ -863,70 +863,46 @@ out = list(forecaster.predict_batch(
 **渲染后 · 四轮质检**（每轮逐项过，FAIL 即修复重渲，最多 3 轮；3 轮未决回「选图论证」重审图型）
 
 1. **反模式扫描**：默认色板/jet/rainbow、四边框、图例压数据、纯黑、脚本内 hex 与裸字号、小样本（n<10）柱状/箱线无个体散点——命中即违反本章既有条款，直接修
-2. **代码合规**：字号全部取自 `FS_*` 且 ≥8pt；尺寸取 `FIG_*` 三档；`save_fig` 统一出口、DPI 按分级策略；矢量+位图双格式；中文标注无 mathtext 混排
-3. **视觉逻辑**：hero 面板承载核心结论且视觉权重最大；同一方法跨图同色；基准恒灰；红绿只标方向且带 ↑/↓；数值轴口径正确（性能柱状从 0 起）；统计标注自含（检验名、精确 p 值优先、误差棒类型 SD/SEM/CI、n）
+2. **代码合规**：字号全部取自 `FS_*`，印刷等效字号 ≥8.5pt（按「图幅预算」换算）；尺寸取 `FIG_*` 四档；`save_fig` 统一出口、DPI 按分级策略；矢量+位图双格式；中文标注无 mathtext 混排
+3. **视觉逻辑**：hero 面板承载核心结论且视觉权重最大；同一方法跨图同色；基准恒灰；方向色（灰绿/灰珊瑚）只标方向且带 ↑/↓；数值轴口径正确（性能柱状从 0 起）；统计标注自含（检验名、精确 p 值优先、误差棒类型 SD/SEM/CI、n）
 4. **渲染产物目视**（打开 PNG 逐项看，不许只看代码）：文字无重叠遮挡、面板对齐留白一致、印刷尺寸下全部文字可读、相邻颜色可区分、灰度打印仍可辨、每面板非背景像素占比在 1.5%–50%（过低=空图，过高=过度堆叠）；按最终插入宽度渲染后**放大检查相邻文字/标注框是否重叠**（缩略图看不出，不以缩略图为准）
 
 - 质检结论记入第7章自检清单对应条目；B 级单项出图同样执行本节（不豁免）
 
-#### 推荐图表类型
+#### 选图决策表（按分析任务查表）
 
-| 图表类型            | 适用场景           | 视觉效果  | 推荐库                 |
-| --------------- | -------------- | ----- | ------------------- |
-| 三维曲面图           | 多参数优化、地形可视化    | ★★★★★ | matplotlib / plotly |
-| 热力图             | 相关性矩阵、参数分析     | ★★★★★ | seaborn / plotly    |
-| 等高线图            | 优化可行域、Pareto前沿 | ★★★★  | matplotlib          |
-| Pareto前沿图        | 多目标优化Pareto解集呈现         | ★★★★  | matplotlib          |
-| 动态演化图           | 时序仿真、迭代收敛      | ★★★★  | matplotlib / plotly |
-| 相图/矢量场图         | 动力系统稳定性分析、传染病模型相轨迹（A题必备） | ★★★★ | matplotlib（streamplot/quiver） |
-| 小提琴图+箱线图叠加      | 数据分布、多组对比      | ★★★★★ | matplotlib（plot_templates.violin_groups，含检验与显著括号） |
-| 拟合对比图（含置信带）     | 模型拟合效果         | ★★★★  | matplotlib          |
-| 误差带图            | 置信区间、不确定性      | ★★★★  | matplotlib          |
-| 雷达图             | 多指标综合评价对比      | ★★★★  | matplotlib（plot_templates.radar） |
-| 桑基图             | 流量分配、资源流转      | ★★★★  | plotly              |
-| 联合分布图           | 多变量相关性分析       | ★★★★★ | seaborn / plotly    |
-| 脊线图（Ridge Plot） | 多组分布对比（优雅）     | ★★★★★ | matplotlib（plot_templates.ridge） |
-| 双轴/组合图          | 多量纲指标同图展示（同一主题双轴可用，禁不相干图组合） | ★★★★  | matplotlib          |
-| 折线图              | 性能对比、耗时/准确率变化曲线 | ★★★★ | matplotlib          |
-| 分组柱状图            | 多方案指标对比           | ★★★★ | matplotlib          |
-| 箱线图              | 误差/耗时分布、稳定性实验   | ★★★★ | matplotlib / seaborn |
-| 饼图（≤5类）          | 模块占比、资源分配（慎用）   | ★★★  | matplotlib          |
-| 条形图              | 长类别名对比（替代柱状图）   | ★★★  | matplotlib          |
-| 流程图/系统架构图       | 第二章问题分析图、开发流程、技术路线 | ★★★★ | matplotlib（详见"流程图专项规范"） |
-| 网络/关系图          | 系统拓扑、社交网络、实体关联     | ★★★★ | networkx / matplotlib |
-| 气泡图              | 三维信息（x, y, 气泡大小）对比   | ★★★★ | matplotlib          |
-| 平行坐标图           | 高维数据多指标对比            | ★★★★ | matplotlib / plotly |
-| 旭日图              | 多层占比层级结构             | ★★★★ | plotly / matplotlib |
-| 3D散点/3D柱状图      | 三维特征空间分布              | ★★★★ | matplotlib          |
-| 地图热力图           | 空间地理分布                | ★★★★ | folium / geopandas  |
-| 瀑布图              | 累计增减分解                | ★★★  | matplotlib（plot_templates.waterfall） |
-| 蜂群图/点带图        | 分布 + 个体细节              | ★★★★ | seaborn             |
-| 矩阵散点图           | 多变量两两关系               | ★★★★ | seaborn             |
-| 堆叠面积图           | 多序列占比随时间变化           | ★★★★ | matplotlib / plotly |
-| 甘特图              | 任务排程、关键路径结果展示          | ★★★★ | matplotlib（plot_templates.gantt） |
-| 龙卷风图            | 参数敏感性分析（单因素扰动影响排序）   | ★★★★ | matplotlib（plot_templates.tornado） |
-| 泰勒图              | 多模型综合评价（相关系数与 RMSE 同图）  | ★★★★★ | matplotlib          |
-| 云雨图（raincloud）  | 配对分布 + 个体观测 + 均值趋势          | ★★★★★ | matplotlib / seaborn |
-| 配对箱线散点图         | 前后对照/同对象两条件比较（配对连线+检验标注） | ★★★★★ | matplotlib（plot_templates.paired_box） |
-| 交叉验证 ROC 图       | 分类器性能与折间置信带                 | ★★★★  | scikit-learn / matplotlib（plot_templates.roc） |
-| SHAP 重要性组合图     | 特征重要性（柱状总览 + 蜂群细节）       | ★★★★★ | shap / matplotlib   |
-| 环形热图            | 分组周期/时段数据强度矩阵               | ★★★★  | matplotlib          |
-| 和弦图              | 实体间流量与关联结构                    | ★★★★  | matplotlib / plotly |
-| 半边小提琴 + 下三角相关矩阵 | 分组分布对比与两两相关一图打尽    | ★★★★  | matplotlib / seaborn |
-| 预测-真实值边缘分布组合图 | 回归诊断（散点 + 两侧边际分布）      | ★★★★  | matplotlib（plot_templates.scatter_marginal） |
+> 先判分析任务 → 查下表选图型 → 过「选图论证与反冗余审计」与数据门禁。**选图四原则**：
+>
+> 1. 图型由**数据结构与要论证的结论**决定；本表与内置模板只是加速器，**不是边界**——覆盖不到就按「六条硬标准」现绘
+> 2. **禁止为套用模板而改数据语义**，禁止把不相干图硬凑多子图，禁止为视觉效果强行升级图型（高级图型仅在数据结构与结论匹配时采用）
+> 3. **图数 = 独立子问题数**：每问 ≥1 张是下限；建议 2-3 张仅当确有多个独立子问题；反冗余审计优先于张数
+> 4. 一句话说不出"这张图要证明什么"，就不该画
+
+| 分析任务 | 首选 | 备选 / 变体 | 慎用 / 不用 | 模板与规范入口 |
+| :--- | :--- | :--- | :--- | :--- |
+| 分布与组间比较 | 小提琴+箱线叠加（`violin_groups`）；配对数据用配对箱线散点（`paired_box`） | 箱线图、脊线图（`ridge`）、云雨图、蜂群图/点带图、半边小提琴+下三角相关矩阵 | n<10 且不叠个体点的柱状/箱线；用饼图表达分布 | `plot_templates`；基础规范·箱线图 |
+| 趋势与演化 | 折线图（同图 ≤5 条）；动态演化图 | 误差带图、堆叠面积图、相图/矢量场图、迭代收敛曲线 | 超过 5 条不分图；收敛曲线改三维 | 模板3；基础规范·折线图 |
+| 拟合与回归诊断 | 拟合对比图（置信带+残差子图）；预测-真实值边缘分布组合图（`scatter_marginal`） | 误差带图、联合分布图 | 无相关点云硬配回归线（先过数据门禁） | 模板2；`scatter_marginal` |
+| 相关与多变量关系 | 相关矩阵热力图（`heatmap_corr`，可灰度变体）、矩阵散点图、联合分布图 | 气泡图、平行坐标图（≤60 条/类降采样）、半边小提琴+下三角相关矩阵 | 用红绿区分类别；超过 6 个色相硬分系列 | `heatmap_corr`；高级配色要点 |
+| 构成与占比 | 堆叠柱状图、条形图 | 堆叠面积图（随时间变化）、旭日图（多层级） | **饼图默认不用**（仅 ≤3 类且强调单一占比时可考虑，直接标数值、不用图例）；环形图仅 ≤5 类且引线直接标注、中心写总量 | 基础规范·环形图/柱状图/条形图 |
+| 比较与排名 | 分组柱状图（多方案指标）；条形图（长类别名、排名降序） | 龙卷风图（敏感性排序）、差值双柱、双轴/组合图（同主题多量纲） | 不相干图硬拼组合图；雷达图仅用于多指标综合评价 | 基础规范·柱状/条形 |
+| 多目标与优化可行域 | Pareto 前沿图（`pareto_front`）、等高线图 | 3D 曲面图（真二维参数响应面）、相图/零净增长线 | 一维趋势硬升三维；只靠人为权重集冒充全域最优 | `pareto_front`；模板1 |
+| 敏感性与不确定性 | 龙卷风图（`tornado`）、误差带图 | 参数扫描热力图、3D 响应曲面 | 只报单点最优、无扰动范围 | `tornado` |
+| 分类与预测性能 | 交叉验证 ROC 图（`roc`，含折间 ±1σ 带） | 混淆矩阵热力图、拟合对比图 | 不平衡数据只报 accuracy | `roc` |
+| 多模型/多指标综合评价 | 泰勒图、雷达图（`radar`）、SHAP 重要性组合图 | 平行坐标图、气泡图、热力图 | 指标方向未统一就画雷达；超过 6 个指标硬塞一图 | `radar`；高级配色要点 |
+| 流量流转与累计增减 | 累计增减分解用瀑布图（`waterfall`）；节点间流量用桑基图/和弦图 | 堆叠面积图（随时间构成） | 用桑基图表达累计增减（改瀑布图更易读） | `waterfall`；高级配色要点 |
+| 流程、架构与抽象关系 | 问题分析图（见「流程图专项规范」，默认 B091 三栏逐问）；网络/关系图（`networkx`） | 系统架构图（graphviz）、实体关联和弦图 | 手绘风/3D 图标拼贴；复杂图无分层 | 流程图专项规范 |
+| 空间与周期矩阵 | 地图热力图；环形热图（周期/时段强度）；热力图 | 联合分布图、等高线图 | 红绿配色地图；网格过密无格线 | 高级配色要点 |
+| 排程与时序安排 | 甘特图（`gantt`，关键路径可标出） | 折线图（负荷/资源）、堆叠面积图 | 用饼图表达排程 | `gantt` |
+| 三维与高维特征 | 3D 散点/3D 柱状图（3 变量真实三维数据）；3D 曲面图（2 参数 + 1 响应） | 平行坐标图、气泡图、热力图 | 为"高级感"把 1D/2D 结果升三维；4 维以上硬塞 3D 坐标 | 模板1；高级配色要点 |
 
 > **本章图表指引分三层，按需取用**：①「简单图型一次调用模块」+「高频图表代码模板」——热力图/Pareto/龙卷风/雷达/甘特/ROC/脊线图/配对箱线散点/边际密度散点/瀑布图/分组小提琴调 `plot_templates` 函数，三维曲面/拟合+残差/迭代收敛给可跑代码；②「高级图表配色要点」——进阶图型（散点/气泡、桑基/和弦、地图热力、平行坐标）只给配色规则；③「基础图型绘制规范」——折线/柱状/箱线/环形/条形只给规则，代码现场生成。三层与本章「强制要求」「选图论证与反冗余审计」「渲染前数据门禁与出图后质检」共同构成出图判据的**唯一权威出处**，不再另设清单；论文成稿阶段按第7章"论文质量自检清单"图表类条目复核。未内置的进阶图型：若已安装 `mathmodel-figure` 技能可套其同名模板（自带确定性模拟数据、PNG/PDF/SVG 三格式），否则按本章规范现绘，样式一律取自 `plot_style.py`。
 
 #### 图型创新与跨图统一（图库不是边界）
 
 > **选图自由、样式零自由**：图型可以大胆创新，但色、字号、尺寸、坐标框架、图题口径必须全部收敛到 `plot_style.py` 与下面的统一契约。
-
-**选图原则**
-
-- 图型由**数据结构与要论证的结论**决定；上表与内置模板只是加速器，**不是边界**——覆盖不到就现绘
-- **禁止为套用模板而改数据语义**，禁止把不相干的图硬凑成多子图；也禁止为视觉效果强行升级图型（收敛曲线不改成三维曲面）
-- 数据适合时就大胆用更有表现力的图型：等高线+填充、相图/零净增长线、平行坐标、small multiples 小多图、双轴组合、和弦/桑基、龙卷风、差值双柱、脊线图、瀑布图、甘特图、地图热力
-- 拿不准就回到唯一判据：**这张图要证明什么**；一句话说不出来，就不该画
+>
+> 选图原则与任务映射见上方「选图决策表」；本节管跨图统一与现绘契约。
 
 **六条硬标准**（模板库外现绘逐条满足）
 
@@ -939,9 +915,9 @@ out = list(forecaster.predict_batch(
 
 **跨图风格统一契约**（全文强制，创新图不豁免）
 
-- **先登记再画图**：动笔前定一张方法-颜色对照（本文方法=主角蓝、对照方法=橙/紫/青、基准=灰、背景/种群=浅调），全文每张图（含模板图与现绘图）一律按这张表取色
+- **先登记再画图**：动笔前定一张方法-颜色对照（本文方法=钢蓝、对照方法=暖沙/低饱和紫/灰青/灰玫/淡紫（按 `identity_color(i)` 序）、基准=灰、背景/种群=浅调），全文每张图（含模板图与现绘图）一律按这张表取色
 - 模板图与现绘图共用同一套 `plot_style.py` 常量，**视觉差只允许来自图型本身**
-- 尺寸与字号只取 `FIG_FULL/FIG_TALL/FIG_SQUARE` 与 `FS_*`，不允许"这张图字大一点"
+- 尺寸与字号只取 `FIG_FULL/FIG_TALL/FIG_SQUARE/FIG_HALF` 与 `FS_*`，不允许"这张图字大一点"
 - 色相超过 6 个说明图型选错了：改分图或热图，而不是继续加色
 - 图题口径一致：一句话写结论，不写绘制过程
 
@@ -970,7 +946,7 @@ ax.set_ylabel('目标值 y')                       # 轴标注物理含义 + 单
 ax.set_xlim(0, x.max() * 1.18)                  # 右侧留直接标注位，文字不被裁掉
 ax.set_ylim(0, None)                            # 性能类数值轴从 0 起
 style_axes(ax, grid='y')                        # 坐标框架统一
-ax.set_title('图题写结论，不写绘制过程', fontsize=FS_LABEL)
+# 图内不加标题：结论写进 LaTeX 图注（确需面板标题时用 add_panel_label）
 save_fig(fig, '../figures/final/figN_custom_explore.png', vector=True)
 ```
 
@@ -986,41 +962,41 @@ save_fig(fig, '../figures/final/figN_custom_explore.png', vector=True)
 | :--- | :--- | :--- | :--- |
 | 身份·主角 | `COLOR_MAIN` | `#4A7EAF`（钢蓝） | 本文方法/实测/运行，**每张图的同一含义固定不变** |
 | 身份·同族 | `COLOR_MAIN_LIGHT` / `COLOR_MAIN_PALE` | `#7CA2C4` / `#C4D6E5` | 主系列变体、支持信息 |
-| 身份·次系列 | `ACCENT_ORANGE` / `ACCENT_PURPLE` / `ACCENT_TEAL` / `ACCENT_CORAL` / `ACCENT_LAVENDER` | `#D49A55` / `#8E86B3` / `#4E9E82` / `#CC7A70` / `#B7A9CC` | 低饱和默认；按序取用 `identity_color(i)`，第 0 个恒为主角钢蓝 |
+| 身份·次系列 | `ACCENT_ORANGE` / `ACCENT_PURPLE` / `ACCENT_TEAL` / `ACCENT_CORAL` / `ACCENT_LAVENDER` | `#D49A55` / `#8E86B3` / `#4F8B96` / `#B5798F` / `#B7A9CC` | 低饱和默认；按序取用 `identity_color(i)`，第 0 个恒为主角钢蓝；不与方向色（`#4E9E82`/`#CC7A70`）混用 |
 | 语义色映射（按需登记） | `ACCENT_GOLD` / `AUX_GREY` 等 | `#C89343` 暖金 / `#8C9AAA` 辅助灰 | 运行/实测=钢蓝、启动/滞后=暖沙、增量/负残差=灰珊瑚、正残差=灰绿、OLS 等参考拟合=暖金、次要说明=辅助灰 |
 | 基准 | `COLOR_BASELINE` / `COLOR_BASELINE_DARK` | `#767676` / `#4D4D4D` | 对照/参考/均值线，**永远是灰** |
 | 方向 | `COLOR_POSITIVE` / `COLOR_NEGATIVE` | `#4E9E82` 灰绿 / `#CC7A70` 灰珊瑚 | **只用于有正负的变化量**（差值、增益、损失） |
 | 中性 | `NEUTRAL_BG` / `NEUTRAL_LIGHT` / `NEUTRAL_MID` / `NEUTRAL_DARK` / `COLOR_INK` | `#F5F5F5` / `#D8D8D8` / `#A8A8A8` / `#606060` / `#333333` | 底色、网格、次要文字、轴线、正文与标题 |
 | 层级 | `TONE_RAMP` / `tint()` | 主角蓝 → 中调 → 浅调 → 中性灰 | 排名与主次：深=主证据，浅=陪衬（同族降饱和，不另立色板） |
-| 色图 | `DIVERGENT_CMAP` / `SEQUENTIAL_CMAP` | 蓝→浅灰→珊红 / 浅→主角蓝 | 发散矩阵与响应曲面 / 单极数据与黑白打印变体 |
+| 色图 | `DIVERGENT_CMAP` / `SEQUENTIAL_CMAP` | 主角蓝→浅灰→灰玫 / 浅→主角蓝 | 发散矩阵与响应曲面 / 单极数据与黑白打印变体 |
 
 **四条不变式**（跨图、跨子图都必须成立）：
 
 1. **同一方法同一颜色**：某方法在子图 a 是主角蓝，在 b、c、d 与另一张图里仍是主角蓝，不为"更醒目"而改色
 2. **基准恒为灰**：等权重、移动平均、贪心基线等一切参照对象取 `COLOR_BASELINE`；不得用灰色画主角、用亮色画基准
-3. **红绿只留给方向**：绿=变好/上升、红=变差/下降，且须同时给出 `↑`/`↓` 与正负号做冗余编码（`delta_annotation()` 直接产出文本与颜色）；表达"类别身份"改用蓝/橙/紫/青——得分 0.8 的模型不是"绿色"，而是"主角蓝"
-4. **饱和与明度编码层级**：主结果用全饱和，支持信息降饱和或走 `TONE_RAMP`；系列超过 6 个色相说明图型选错了，改分图或热图，而不是继续加色
+3. **方向色只留给方向**：`COLOR_POSITIVE`（灰绿）=变好/上升、`COLOR_NEGATIVE`（灰珊瑚）=变差/下降，且须同时给出 `↑`/`↓` 与正负号做冗余编码（`delta_annotation()` 直接产出文本与颜色）；表达"类别身份"改用身份色（钢蓝/暖沙/低饱和紫/灰青/灰玫/淡紫）——得分 0.8 的模型不是方向色，而是主角钢蓝；身份色与方向色不得同色（已分别取值）
+4. **饱和度与明度编码层级**：主结果用主色实色（全强度、不透明），支持信息降饱和/降透明或走 `TONE_RAMP` 明度阶梯；系列超过 6 个色相说明图型选错了，改分图或热图，而不是继续加色
 
-**语义配色约束**：同一张图内颜色语义自解释、全篇一致——同一业务含义固定同一色（如总费用=运行蓝+启动橙堆叠、正/负残差=灰绿/灰珊瑚、基准恒灰），不得同义换色或同色多义。默认色板为低饱和一组；原高饱和一组仅作为备选保留在 `plot_style.py` 注释中，需强对比时整套切换，不混用。
+**语义配色约束**：同一张图内颜色语义自解释、全篇一致——同一业务含义固定同一色（如总费用=运行钢蓝+启动暖沙堆叠、正/负残差=灰绿/灰珊瑚、基准恒灰），不得同义换色或同色多义。默认色板为低饱和一组；原高饱和一组仅作为备选保留在 `plot_style.py` 注释中，需强对比时整套切换，不混用。语义色（`ACCENT_GOLD`/`AUX_GREY` 等）不占 `identity_color` 序位，脚本开头显式 `from plot_style import ...` 并先在「方法-颜色对照」登记。
 
 **常见误用 → 修正**：
 
 | 误用 | 修正 |
 | :--- | :--- |
 | 同一方法在各子图里颜色不同 | 一个方法一个颜色，全篇复用 |
-| 用红绿区分"方法A / 方法B" | 身份用蓝/橙/紫，红绿只标增减 |
-| 所有柱等亮等饱和、看不出主次 | 主角全饱和，陪衬走 `TONE_RAMP` |
+| 用方向色区分"方法A / 方法B" | 身份用钢蓝/暖沙/低饱和紫，方向色只标增减 |
+| 所有柱等亮等深、看不出主次 | 主角用主色实色，陪衬走 `TONE_RAMP` |
 | 灰色画主结果、亮色画基线 | 反过来：主角取强色，基线取灰 |
 | 图例色块占掉三成版面 | 直接标注在线尾/条端，或把图例移到图下方 |
 
-> **唯一定义**：以上色板/色图/纹理/尺寸/字号常量的唯一出处是下方 `code/plot_style.py`，正式出图一律 `from plot_style import ...` 引用；**禁止在脚本里硬编码十六进制色值或裸字号**（历史漂移教训：模板代码曾误重复绛红、字号各处手写 7.5/9/10 不一致）。
+> **唯一定义**：以上色板/色图/纹理/尺寸/字号常量的唯一出处是下方 `code/plot_style.py`，正式出图一律 `from plot_style import ...` 引用；**禁止在脚本里硬编码十六进制色值或裸字号**（历史漂移教训：模板代码曾误重复绛红、字号各处手写不一致）。
 
 **禁用配色**：
 
 - ❌ 纯黑 `#000000`（一律 `COLOR_INK` `#333333`，更柔和高级）
 - ❌ 纯红 `#FF0000` + 纯绿 `#00FF00` 作系列配色（色盲不友好；红绿只按方向色规则出现）
 - ❌ `rainbow` / `jet` 色图（感知不均匀，学术禁用）
-- ❌ 超过 6 种高饱和色同时出现
+- ❌ 超过 6 个色相同时出现（无论饱和度）
 - ❌ 在绘图脚本里硬编码 hex 色值（改色请改 `plot_style.py`）
 
 **纹理编码（可选，非默认）**：
@@ -1032,16 +1008,17 @@ save_fig(fig, '../figures/final/figN_custom_explore.png', vector=True)
 #### 全局视觉统一（全文图表强制）
 
 - **主色一致**：全文所有图表主色统一——图1 用主角蓝代表"模型A"，图5 中"模型A"必须仍是主角蓝（`identity_color(0)` 恒为主角蓝，跨图图例一致）
-- **图内文字语言**：用户未明确说明时，图中标题、坐标轴标签、图例、colorbar 标签、注解**一律中文**（专业术语用「中文（缩写）」形式，如「决定系数（R²）」「均方根误差（RMSE）」，单位用国际符号 cm/kg/℃）；仅当明确要求全英文时才整体改用英文。同一篇论文内所有图表语言必须统一，禁止中英混排（如中文标题配英文图例）
+- **图内文字语言**：图内默认不加标题（结论写进 LaTeX 图注）；确需面板/图内标题时与坐标轴标签、图例、colorbar 标签、注解一样，用户未明确说明时**一律中文**（专业术语用「中文（缩写）」形式，如「决定系数（R²）」「均方根误差（RMSE）」，单位用国际符号 cm/kg/℃）；仅当明确要求全英文时才整体改用英文。同一篇论文内所有图表语言必须统一，禁止中英混排（如中文标注配英文图例）
 - **英文赛标注细则（MCM/ICM 或用户要求全英文时强制）**：轴标签用「Quantity (unit)」句式（如 Response time (s)）；图题写结论不写过程（如 Proposed model reduces latency by 18%）；统计标注英文化（Paired t-test, p = 0.032；mean ± SD；n = 14）；术语首现给全称+缩写（root mean square error (RMSE)）；英文标签更长，长轴标签旋转 30–45° 或换行、图例优先移图外，出图后按第4章四轮质检目视防溢出；半栏并排小图用 `FIG_HALF`，创建即定尺寸、禁画大图再缩小，字号仍取 `FS_*`
 - **禁 mathtext 与中文混排**：`"问题规模 $n$（个）"` 这类写法会让中文退化成方框（mathtext 段不做字体回退）；要么写纯文本 `"问题规模 n（个）"`，要么整串都用公式
-- **字体与字号**：西文/数字 Arial（缺则 Helvetica/Liberation Sans，最终兜底 DejaVu Sans），中文 Microsoft YaHei → SimHei → Noto Sans CJK SC；字号一律取 `FS_TITLE/FS_LABEL/FS_TICK/FS_LEGEND/FS_ANNOT`（8–10.5pt，比正文略小但清晰），禁逐脚本手写
+- **字体与字号**：西文/数字 Arial（缺则 Helvetica/Liberation Sans，最终兜底 DejaVu Sans），中文 Microsoft YaHei → SimHei → Noto Sans CJK SC；字号一律取 `FS_TITLE/FS_LABEL/FS_TICK/FS_LEGEND/FS_ANNOT`（8.5–10.5pt，均 ≥8.5pt 红线），禁逐脚本手写
 - **坐标框架**：一律调用 `style_axes(ax, grid='y')`（横向条形 `grid='x'`、散点可 `both`、等高线可 `None`；热图例外需四边闭合），禁止在各脚本里重复手写 spine/网格/刻度设置
+- **图例优先级**：系列 ≤5 优先线尾/条端直接标注（不用图例）；否则图例一律放轴外下方（柱状/折线从 `bbox_to_anchor=(0.5, -0.08)` 起按需调整，水平排布），绝不压数据
 - **去噪**：删除无意义背景色/过粗边框/阴影；去上右 spine；图例默认无框、系列 ≤5 优先直接标注；留白是高级感的来源
 
 #### 统一绘图工具模块（强制统一使用，code/plot_style.py）
 
-> 绘图样式初始化全部收敛于此模块，所有绘图脚本 `import` 即可复用，避免每脚本重复粘贴样式代码；集中管理 Nature 语义色板（身份/基准/方向/中性/层级）、色图、纹理、三档标准尺寸、分级字号与样式助手（`style_axes`/`add_panel_label`/`annotate_bars`/`delta_annotation`/`identity_color`/`tint`）及统一保存入口（自动 300DPI、防裁切、保存后关闭 figure 防内存累积）。
+> 绘图样式初始化全部收敛于此模块，所有绘图脚本 `import` 即可复用，避免每脚本重复粘贴样式代码；集中管理语义色板（身份/基准/方向/中性/层级）、色图、纹理、四档标准尺寸（`FIG_FULL/FIG_TALL/FIG_SQUARE/FIG_HALF`）、分级字号（全部 ≥8.5pt）与样式助手（`style_axes`/`add_panel_label`/`annotate_bars`/`delta_annotation`/`identity_color`/`tint`）及统一保存入口（自动 300DPI、防裁切、保存后关闭 figure 防内存累积）。
 
 ```python
 # code/plot_style.py —— 统一样式模块（保存至 code/，绘图脚本 from plot_style import ... 复用）
@@ -1063,8 +1040,8 @@ COLOR_MAIN_LIGHT   = '#7CA2C4'   # 同族中调：主系列变体
 COLOR_MAIN_PALE    = '#C4D6E5'   # 同族浅调：支持信息
 ACCENT_ORANGE      = '#D49A55'   # 暖沙：次系列 1（启动/滞后）
 ACCENT_PURPLE      = '#8E86B3'   # 低饱和紫：次系列 2
-ACCENT_TEAL        = '#4E9E82'   # 灰绿：次系列 3（正残差）
-ACCENT_CORAL       = '#CC7A70'   # 灰珊瑚：次系列 4（增量/负残差）
+ACCENT_TEAL        = '#4F8B96'   # 灰青：次系列 3（与方向色灰绿 #4E9E82 区分）
+ACCENT_CORAL       = '#B5798F'   # 灰玫：次系列 4（与方向色灰珊瑚 #CC7A70 区分）
 ACCENT_LAVENDER    = '#B7A9CC'   # 淡紫：次系列 5
 ACCENT_GOLD        = '#C89343'   # 暖金：OLS 等参考拟合（语义色，不占 identity 序位）
 AUX_GREY           = '#8C9AAA'   # 辅助灰：次要说明/注释
@@ -1097,13 +1074,13 @@ SEED = 42                  # 全局随机种子（唯一出处，见阶段四「
 
 # ===== 色卡精修（借鉴 CNS 蓝白红发散系，职责不变）：发散中点近白，零点更干净、黑白打印明度对称 =====
 DIVERGENT_CMAP = LinearSegmentedColormap.from_list(
-    'academic_div', [(0.0, COLOR_MAIN), (0.5, '#F7F7F7'), (1.0, ACCENT_CORAL)])  # 负蓝→近白→珊红
+    'academic_div', [(0.0, COLOR_MAIN), (0.5, '#F7F7F7'), (1.0, ACCENT_CORAL)])  # 低值主角蓝→近白→高值灰玫
 SURFACE_CMAP = DIVERGENT_CMAP                        # 发散型曲面/矩阵沿用同一色图
 SEQUENTIAL_CMAP = LinearSegmentedColormap.from_list(  # 单极数据与黑白打印变体（三段蓝，低值段层次更清）
     'academic_seq', [(0.0, '#F7FBFF'), (0.55, COLOR_MAIN_LIGHT), (1.0, COLOR_MAIN)])
 
 # ===== 字号与线宽（Nature 版式：小字、细线、多留白） =====
-FS_TITLE, FS_LABEL, FS_TICK, FS_LEGEND, FS_ANNOT, FS_PANEL = 10.5, 9.5, 8.5, 8.5, 8.0, 12.0
+FS_TITLE, FS_LABEL, FS_TICK, FS_LEGEND, FS_ANNOT, FS_PANEL = 10.5, 9.5, 8.5, 8.5, 8.5, 12.0
 AX_LINEW, TICK_LEN, TICK_PAD = 0.7, 3.2, 3.0
 GRID_LINESTYLE = (0, (4, 3))   # 浅灰细虚线，只保留数值轴方向
 
@@ -1131,7 +1108,7 @@ def pick_font_stack(latin=('Arial', 'Helvetica', 'Liberation Sans')):
 
 # ===== 语义取色与标注助手（脚本内不写 hex、不写裸字号，一律调这些） =====
 def identity_color(i):
-    """按序取身份色：第 0 个恒为主角蓝，其后橙/紫/青/珊红/淡紫，超出循环。"""
+    """按序取身份色：第 0 个恒为主角钢蓝，其后暖沙/低饱和紫/灰青/灰玫/淡紫，超出循环。"""
     return IDENTITY_PALETTE[i % len(IDENTITY_PALETTE)]
 
 def tint(color, amount=0.35):
@@ -1271,7 +1248,7 @@ from plot_style import (ACCENT_ORANGE, COLOR_BASELINE, COLOR_INK, COLOR_MAIN,
                         FS_ANNOT, FS_TICK, FS_TITLE, NEUTRAL_DARK, NEUTRAL_LIGHT,
                         annotate_bars, identity_color, save_fig, style_axes)
 
-def heatmap_corr(corr, path, title='参数相关性矩阵', cbar_label='相关系数', grayscale=False):
+def heatmap_corr(corr, path, title=None, cbar_label='相关系数', grayscale=False):
     """相关矩阵热力图：遮罩上三角 + 格内数值 + 白格线；grayscale=True 换单色顺序系供黑白打印"""
     fig, ax = plt.subplots(figsize=FIG_SQUARE)
     sns.heatmap(corr, mask=np.triu(np.ones_like(corr, dtype=bool), k=1),
@@ -1283,12 +1260,13 @@ def heatmap_corr(corr, path, title='参数相关性矩阵', cbar_label='相关�
                 annot_kws={'fontsize': FS_TICK},
                 cbar_kws={'shrink': 0.8, 'label': cbar_label}, ax=ax)
     ax.tick_params(length=0)                      # 热图靠格线定位，刻度线是噪声
-    ax.set_title(title, fontsize=FS_TITLE, fontweight='bold', pad=10)
+    if title:                                     # 图内默认无标题：结论写进 LaTeX 图注
+        ax.set_title(title, fontsize=FS_TITLE, fontweight='bold', pad=10)
     save_fig(fig, path, dpi=300)                  # 小格数值标注需 300 DPI
 
 def pareto_front(obj_all, obj_pareto, path, xlabel='目标 f1', ylabel='目标 f2',
-                 title='Pareto 前沿与折中解'):
-    """双目标 Pareto：候选解背景点云 + 非支配前沿白心标记 + L1 折中解橙色星标与灰虚线投影"""
+                 title=None):
+    """双目标 Pareto：候选解背景点云 + 非支配前沿白心标记 + L1 折中解暖沙星标与灰虚线投影"""
     fig, ax = plt.subplots(figsize=FIG_SQUARE)
     ax.scatter(*np.asarray(obj_all).T, s=15, c=NEUTRAL_LIGHT, alpha=0.6,
                edgecolors='none', label='候选解', zorder=2)
@@ -1305,13 +1283,14 @@ def pareto_front(obj_all, obj_pareto, path, xlabel='目标 f1', ylabel='目标 f
     ax.annotate(f'折中解 ({knee[0]:.2f}, {knee[1]:.2f})', xy=knee, xytext=(10, -16),
                 textcoords='offset points', fontsize=FS_ANNOT, color=ACCENT_ORANGE)
     ax.set_xlabel(xlabel); ax.set_ylabel(ylabel)  # 纯文本，禁 mathtext 混排中文
-    ax.set_title(title, fontsize=FS_TITLE)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE)
     style_axes(ax, grid='both')
     ax.legend(frameon=False, loc='upper right')
     save_fig(fig, path, vector=True)
 
 def tornado(labels, low, high, path, base=0.0, xlabel='指标值',
-            title='参数敏感性分析（龙卷风图）'):
+            title=None):
     """单因素扰动：每参数低/高两情形横条、按影响跨度降序；零基准灰虚线，条端标带符号数值"""
     low, high = np.asarray(low, float), np.asarray(high, float)
     order = np.argsort(np.abs(high - low))[::-1]
@@ -1327,12 +1306,13 @@ def tornado(labels, low, high, path, base=0.0, xlabel='指标值',
     ax.set_yticklabels(np.asarray(labels)[order])
     ax.invert_yaxis()                             # 影响跨度最大者置顶（龙卷风惯例）
     ax.set_xlabel(xlabel)
-    ax.set_title(title, fontsize=FS_TITLE)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE)
     style_axes(ax, grid='x')
     ax.legend(frameon=False, loc='upper center', bbox_to_anchor=(0.5, -0.14), ncols=2)
     save_fig(fig, path, vector=True)
 
-def radar(labels, series, path, title='多指标综合评价', ylim=(0, 1)):
+def radar(labels, series, path, title=None, ylim=(0, 1)):
     """雷达图：series={名称: 分值列表}；首系列主角蓝实线，其余身份色虚线；网格浅灰"""
     names = list(series)
     ang = np.linspace(0, 2 * np.pi, len(labels), endpoint=False).tolist()
@@ -1350,13 +1330,14 @@ def radar(labels, series, path, title='多指标综合评价', ylim=(0, 1)):
     ax.tick_params(axis='y', labelsize=FS_TICK, colors=COLOR_INK)
     ax.grid(color=NEUTRAL_LIGHT, linewidth=0.6)
     ax.spines['polar'].set_color(NEUTRAL_LIGHT)
-    ax.set_title(title, fontsize=FS_TITLE, pad=18)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE, pad=18)
     ax.legend(frameon=False, loc='upper center', bbox_to_anchor=(0.5, -0.08),
               ncols=len(names))
     save_fig(fig, path, vector=True)
 
-def gantt(tasks, path, critical=(), xlabel='时间', title='任务排程甘特图'):
-    """tasks=[(名称, 开始, 工期)]，按开始排序；关键路径任务（critical 集合）橙色，其余主角蓝"""
+def gantt(tasks, path, critical=(), xlabel='时间', title=None):
+    """tasks=[(名称, 开始, 工期)]，按开始排序；关键路径任务（critical 集合）暖沙，其余主角钢蓝"""
     tasks = sorted(tasks, key=lambda t: t[1])
     fig, ax = plt.subplots(figsize=FIG_FULL)
     for i, (name, s, d) in enumerate(tasks):
@@ -1368,7 +1349,8 @@ def gantt(tasks, path, critical=(), xlabel='时间', title='任务排程甘特�
     ax.set_yticklabels([t[0] for t in tasks], fontsize=FS_TICK)
     ax.invert_yaxis()
     ax.set_xlabel(xlabel)
-    ax.set_title(title, fontsize=FS_TITLE)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE)
     style_axes(ax, grid='x')
     save_fig(fig, path, vector=True)
 
@@ -1380,7 +1362,7 @@ from plot_style import (COLOR_MAIN_LIGHT, COLOR_NEGATIVE, COLOR_POSITIVE,
                         TONE_RAMP, tint)
 
 def roc(curves, path, xlabel='假正率（FPR）', ylabel='真正率（TPR）',
-        title='分类模型 ROC 对比'):
+        title=None):
     """多模型 ROC：curves={名称: (fpr, tpr)} 或 {名称: [(fpr,tpr), ...折]}。
     传多折时画均值曲线 + 折间 ±1σ 置信带（同色 FILL_ALPHA 填充），图例 AUC 为均值；
     首条目为本文模型（主角蓝加粗）；曲线自动补 (0,0)/(1,1) 端点；
@@ -1415,12 +1397,13 @@ def roc(curves, path, xlabel='假正率（FPR）', ylabel='真正率（TPR）',
             zorder=1)                                   # 随机猜测参考线：恒灰
     ax.set_xlim(0, 1); ax.set_ylim(0, 1)
     ax.set_xlabel(xlabel); ax.set_ylabel(ylabel)
-    ax.set_title(title, fontsize=FS_TITLE)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE)
     style_axes(ax, grid=None)                           # ROC 无网格
     ax.legend(frameon=False, loc='lower right', fontsize=FS_LEGEND)
     save_fig(fig, path, vector=True)
 
-def ridge(groups, path, xlabel='数值', title='多组分布脊线图',
+def ridge(groups, path, xlabel='数值', title=None,
           scale=0.82, bw_adjust=1.0, rug=True):
     """山脊图：groups={组名: 观测数组}，按传入顺序自上而下层叠，首组为主组（主角蓝）。
     层叠比例 0.82、基线灰虚线、个体地毯线全量呈现、组旁 n 标注；
@@ -1453,14 +1436,15 @@ def ridge(groups, path, xlabel='数值', title='多组分布脊线图',
     ax.set_ylim(-0.45, k - 1 + scale + 0.25)
     ax.set_xlim(xlo - pad, xhi + pad)
     ax.set_xlabel(xlabel)
-    ax.set_title(title, fontsize=FS_TITLE)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE)
     style_axes(ax, grid=None)
     ax.spines['left'].set_visible(False)                # 组名即定位，左轴是噪声
     ax.tick_params(axis='y', length=0)
     save_fig(fig, path, vector=True)
 
 def paired_box(before, after, path, labels=('前', '后'), ylabel='指标值',
-               title='配对前后对比', test='auto'):
+               title=None, test='auto'):
     """配对箱线散点：同对象两条件，个体灰连线 + 浅同族填充箱体 + 全量抖动点 +
     顶部显著性括号与精确 p 值（检验名自含）。before/after 等长按对象对齐。
     test='auto'：差值近正态（n≥8 且 Shapiro p>0.05）用配对 t 检验，否则 Wilcoxon。
@@ -1507,14 +1491,15 @@ def paired_box(before, after, path, labels=('前', '后'), ylabel='指标值',
     ax.set_xlim(0.5, 2.5)
     ax.set_ylim(lo - span * 0.12, bar_y + span * 0.22)
     ax.set_ylabel(ylabel)
-    ax.set_title(title, fontsize=FS_TITLE)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE)
     style_axes(ax, grid='y')
     save_fig(fig, path, vector=True)
     return {'test': test_name, 'p': float(p), 'n': len(before),
             'mean_before': float(before.mean()), 'mean_after': float(after.mean())}
 
 def scatter_marginal(x, y, path, groups=None, xlabel='变量 X', ylabel='变量 Y',
-                     title='两变量关系与边际分布', fit=True):
+                     title=None, fit=True):
     """散点+两侧边际密度（回归诊断/相关性论证）：主图散点 α0.5、可选线性拟合
     （主角蓝虚线 + r/p 标注），上/右边缘按组核密度填充；groups 为分组标签数组或列表，
     随缺失观测同步剔除。
@@ -1564,14 +1549,15 @@ def scatter_marginal(x, y, path, groups=None, xlabel='变量 X', ylabel='变量 
         a.set_xticks([]); a.set_yticks([])
         for s in a.spines.values():
             s.set_visible(False)
-    axx.set_title(title, fontsize=FS_TITLE)
+    if title:
+        axx.set_title(title, fontsize=FS_TITLE)
     if len(names) > 1:
         ax.legend(frameon=False, loc='best', fontsize=FS_LEGEND)
     save_fig(fig, path, vector=True)
     return {'r': float(r), 'p': float(p_r), 'n': len(x)}
 
 def waterfall(labels, deltas, path, start=0.0, start_label='期初', end_label='合计',
-              ylabel='数值', title='累计增减分解（瀑布图）'):
+              ylabel='数值', title=None):
     """瀑布图：labels/deltas 为各环节名称与增减量，start 为期初值。
     增绿降红只表方向（方向色职责，带 +/− 号冗余编码）；期初/合计走 TONE_RAMP 深浅；
     环节间灰虚线连接累计位；柱端标注带符号数值。返回 {'start','end','total_delta'}。"""
@@ -1602,13 +1588,14 @@ def waterfall(labels, deltas, path, start=0.0, start_label='期初', end_label='
     lo = min(0, cum.min()); hi = cum.max()
     ax.set_ylim(lo - (hi - lo) * 0.05, hi + (hi - lo) * 0.12)
     ax.set_ylabel(ylabel)
-    ax.set_title(title, fontsize=FS_TITLE)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE)
     style_axes(ax, grid='y')
     save_fig(fig, path, vector=True)
     return {'start': float(start), 'end': float(cum[-1]),
             'total_delta': float(deltas.sum())}
 
-def violin_groups(groups, path, ylabel='数值', title='多组分布对比（小提琴+散点）',
+def violin_groups(groups, path, ylabel='数值', title=None,
                   pairs='auto', alpha=0.05):
     """分组小提琴：groups={组名: 观测数组}，首组主角蓝。白底浅填箱体口径的小提琴版：
     身份色浅填 α0.5 + 深墨描边 + 全量抖动散点（seed 统一、jitter_sd=0.06）；
@@ -1659,7 +1646,8 @@ def violin_groups(groups, path, ylabel='数值', title='多组分布对比（小
     ax.set_xticklabels(names, fontsize=FS_TICK)
     ax.set_ylim(lo - span * 0.08, level + step * 0.5)
     ax.set_ylabel(ylabel)
-    ax.set_title(title, fontsize=FS_TITLE)
+    if title:
+        ax.set_title(title, fontsize=FS_TITLE)
     style_axes(ax, grid='y')
     save_fig(fig, path, vector=True)
     return results
@@ -1675,13 +1663,13 @@ def violin_groups(groups, path, ylabel='数值', title='多组分布对比（小
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
-from plot_style import (DIVERGENT_CMAP, FS_LABEL, FS_TICK, FS_TITLE, save_fig)
-# 冷暖双极（高值珊红/低值主角蓝）；单极数据或黑白打印变体换 SEQUENTIAL_CMAP
+from plot_style import (DIVERGENT_CMAP, FS_LABEL, FS_TICK, save_fig)
+# 冷暖双极（高值灰玫/低值主角蓝）；单极数据或黑白打印变体换 SEQUENTIAL_CMAP
 
-S = 1.35   # 大幅面 3D 图（9.2×7.2 in）字号整体放大一档；仍一律由 FS_* 派生，禁裸字号
+S = 1.3    # 3D 坐标轴需更宽字距：画布 6.3×4.4 in，插入 0.8 版心（缩放 0.8）时刻度印刷 ≈8.8 pt ≥8.5 pt；字号仍由 FS_* 派生，禁裸字号
 
-fig = plt.figure(figsize=(9.2, 7.2))               # 3D 大图需更宽画布，故不用 FIG_FULL
-ax = fig.add_axes([0.11, 0.05, 0.69, 0.88], projection='3d')   # 手动留位：左侧留 z 轴标签、右侧空出 colorbar，勿用 add_subplot + colorbar(ax=ax)（会压扁曲面）
+fig = plt.figure(figsize=(6.3, 4.4))               # 插入 0.8 版心 → 成品约 8.9 cm ≤9 cm（见「图幅预算」）；3D 略高于 FIG_FULL
+ax = fig.add_axes([0.105, 0.03, 0.655, 0.94], projection='3d')   # 手动留位：左侧留 z 轴标签、右侧空出 colorbar，勿用 add_subplot + colorbar(ax=ax)（会压扁曲面）
 
 norm = Normalize(vmin=Z.min(), vmax=Z.max())      # 色带上下限锁定数据极值，颜色与高度严格对应
 surf = ax.plot_surface(X, Y, Z, cmap=DIVERGENT_CMAP, norm=norm,
@@ -1690,12 +1678,13 @@ surf = ax.plot_surface(X, Y, Z, cmap=DIVERGENT_CMAP, norm=norm,
 
 ax.set_xlabel('参数 α', fontsize=FS_LABEL * S, labelpad=10)   # 图内标注一律中文（依赖 plot_style 的 CJK 字体回退）
 ax.set_ylabel('参数 β', fontsize=FS_LABEL * S, labelpad=10)
-ax.set_zlabel('目标值', fontsize=FS_LABEL * S, labelpad=14)
+ax.zaxis.set_rotate_label(False)                  # 关自动旋转改用竖排 label：窄画布下横排 z 标签会与刻度数字相撞
+ax.set_zlabel('目标值', fontsize=FS_LABEL * S, labelpad=6, rotation=90)
 ax.set_xlim(X.min(), X.max()); ax.set_ylim(Y.min(), Y.max()); ax.set_zlim(Z.min(), Z.max())
 ax.set_xticks(np.linspace(X.min(), X.max(), 6))   # 刻度手动等分，避免长小数挤占版面
 ax.set_yticks(np.linspace(Y.min(), Y.max(), 6))
 ax.set_zticks(np.linspace(Z.min(), Z.max(), 5))
-ax.tick_params(labelsize=FS_TICK * S, pad=2)      # 刻度字号小于轴标签，密集刻度仍清晰
+ax.tick_params(labelsize=FS_TICK * S, pad=1)      # 刻度字号小于轴标签，密集刻度仍清晰
 ax.view_init(elev=31, azim=42)                    # 俯角 31°/方位 42°：起伏与遮挡最平衡
 ax.set_box_aspect((1.18, 1.45, 0.72))             # 关键：三维框物理比例独立于数据量程，防曲面压扁/拉长
 
@@ -1704,14 +1693,14 @@ for axis in (ax.xaxis, ax.yaxis, ax.zaxis):        # 三面透明 + 浅灰描边
     axis.pane.set_edgecolor('#d0d0d0')             # 3D 专用描边灰，不套用 2D 的 NEUTRAL_* 体系
 ax.grid(True, color=(0.72, 0.72, 0.72, 0.65), linewidth=0.6)
 
-cax = fig.add_axes([0.84, 0.23, 0.028, 0.48])      # 独立 colorbar 轴：窄条 + 半幅高，与曲面互不侵占
+cax = fig.add_axes([0.84, 0.21, 0.032, 0.46])      # 独立 colorbar 轴：窄条 + 半幅高，与曲面互不侵占
 cbar = fig.colorbar(surf, cax=cax)
-cbar.set_label('目标值', fontsize=FS_LABEL * S, labelpad=10)
+cbar.ax.set_title('目标值', fontsize=FS_LABEL * S, pad=6)   # 标签置顶横排：窄画布右侧无空间放宽 label，防裁切
 cbar.set_ticks(np.linspace(Z.min(), Z.max(), 5))
 cbar.ax.tick_params(labelsize=FS_TICK * S)
 cbar.outline.set_linewidth(0.75)
 
-ax.set_title('参数响应曲面', fontsize=FS_TITLE * S, pad=18)
+# 图内不加标题：结论写进 LaTeX 图注（确需标题时显式 import FS_TITLE 并 set_title(..., fontsize=FS_TITLE * S, pad=6)）
 save_fig(fig, '../figures/final/figN_surface_param.png', vector=True, dpi=200, tight=False)   # 密度类 3D 图按分级策略取 200 DPI；tight=False 防 z 轴标签被裁
 ```
 
@@ -1723,7 +1712,7 @@ save_fig(fig, '../figures/final/figN_surface_param.png', vector=True, dpi=200, t
 import numpy as np
 import matplotlib.pyplot as plt
 from plot_style import (COLOR_BASELINE, COLOR_MAIN, FILL_ALPHA, FIG_TALL, FS_ANNOT,
-                        FS_LABEL, NEUTRAL_BG, add_panel_label, save_fig, style_axes)
+                        FS_LEGEND, NEUTRAL_BG, add_panel_label, save_fig, style_axes)
 
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=FIG_TALL,
     gridspec_kw={'height_ratios': [3, 1], 'hspace': 0.12})
@@ -1739,7 +1728,7 @@ ax1.text(0.02, 0.95, f'R² = {r2:.3f}   RMSE = {rmse:.3f}   n = {len(y_data)}',
          bbox=dict(facecolor=NEUTRAL_BG, edgecolor='none', pad=2.5))   # 检测量写在图上，正文不再重复公式
 ax1.set_ylabel('因变量 y')                        # 纯文本，禁 "$y$" 与中文混排（会变方框）
 style_axes(ax1, grid='y'); add_panel_label(ax1, 'a')
-ax1.legend(frameon=False, loc='lower right', fontsize=FS_LABEL)
+ax1.legend(frameon=False, loc='lower right', fontsize=FS_LEGEND)
 
 # 下图：残差图（零线取基准灰虚线，±2σ 带用主角蓝淡填充）
 residuals = y_data - np.interp(x_data, x_fit, y_fit)   # 拟合值插值到观测点，长度与 x_data 对齐
@@ -2119,7 +2108,7 @@ if __name__ == '__main__':
 - 负号正常显示同样由该模块统一设置（`axes.unicode_minus = False`），勿逐脚本重复
 - 保存时指定 `bbox_inches='tight'`（`save_fig` 默认行为）
 - 缺字体环境（Linux/macOS 容器）使用检测回退：优先探测可用中文字体（Microsoft YaHei → SimHei → Noto Sans CJK SC → WenQuanYi Micro Hei），全部缺失时显式警告，禁止静默输出方框
-- 图内字号与正文对应：按标准尺寸（`FIG_FULL` 约6.3in）出图并整版插入时，`FS_LABEL`（9.5pt）即满足 ≥9pt；图若缩至半版心（约3.2in）插入，出图字号须按缩放倍率的倒数整体放大（模板1 用 `S` 系数派生 `FS_* × S` 即此套路），保证印刷等效仍 ≥9pt
+- 图内字号与尺寸：按第4章「图幅预算」执行（印刷等效字号 ≥8.5pt；画布尺寸取 `FIG_*` 四档；缩至半版心等小尺寸插入时，出图字号按缩放倍率倒数整体放大，模板1 的 `S` 系数即此套路）
 - LaTeX中图片宽度不超过 `\textwidth`
 
 **3. 中文编码规范**：
@@ -2956,7 +2945,7 @@ Google Scholar **不作为必需入口**：无公开 API 且对自动访问拦�
 - 多组图形按 Nature 三职责取色（身份色 + `TONE_RAMP` 明度/透明度区分），灰度打印可辨识（不默认斜线/圆点纹理）
 - 图内文字（标题/轴标签/图例/colorbar/注解）语言统一：未特别要求时全为中文，无中英混排（明确要求全英文时除外）
 - 图内无 mathtext 与中文混排（`"问题规模 $n$（个）"` 会让中文渲染成方框，须写纯文本 `"问题规模 n（个）"`）
-- 基准/参照线为灰色（`COLOR_BASELINE`），方向色（红/绿）只出现在有正负的变化量上且同时带 `↑/↓` 或正负号
+- 基准/参照线为灰色（`COLOR_BASELINE`），方向色（灰绿/灰珊瑚）只出现在有正负的变化量上且同时带 `↑/↓` 或正负号
 - 同一方法在全文各图颜色一致（按画图前登记的方法-颜色对照取色，模板图与现绘图同色）
 - 灰度打印下各系列仍可区分（不得仅靠红绿区分系列；主次层级由 `TONE_RAMP` 明度承担）
 - 每问图表合同已立：核心结论一句话可写、逐图有独立子问题与数据依据（第4章「选图论证与反冗余审计」）
