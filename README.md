@@ -7,11 +7,11 @@
 
 # 数学建模竞赛辅助技能
 
-**Math Modeling Helper · V3.4.1**
+**Math Modeling Helper · V3.5.0**
 
 赛题分析 · 算法优选 · 代码实现 · 论文润色 —— 从赛题输入到论文定稿的一站式 AI 建模技能
 
-![Version](https://img.shields.io/badge/版本-V3.4.1-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/版本-V3.5.0-2563eb?style=flat-square)
 ![License](https://img.shields.io/github/license/Escap1ng/math-modeling-skill?label=许可证&color=16a34a&style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Escap1ng/math-modeling-skill?label=Stars&color=f59e0b&style=flat-square)
 ![Last Commit](https://img.shields.io/github/last-commit/Escap1ng/math-modeling-skill?label=最近提交&color=64748b&style=flat-square)
@@ -265,7 +265,36 @@ python -c "import importlib.util as u; [print('MISSING:', m) for m in ['numpy','
 ## 更新日志
 
 <details>
-<summary><b>V3.4.1</b>（当前版本 · 点击展开）</summary>
+<summary><b>V3.5.0</b>（当前版本 · 点击展开）</summary>
+
+**新增（国赛实战升级）**
+
+- **问题分析图默认版式**：改为三栏逐问（B091 式：阶段输入 / 核心流程 / 成果分发），含配色、卡内两行同字号与渲染后文本不出卡门禁；其余四种版式保留为备选
+- **模型假设默认编号列表**：4–6 条「加粗短标签：陈述句+依据」的 `enumerate` 写法；三线表降为备选（多列并列时才用）
+- **Word 三段管线**：`make_word_tex.py` 预处理 → `pypandoc` 转换 → `restyle_word.py` 后处理，附完整代码、三个坑（交叉引用/`\bibitem`/`enumitem`）与 Word COM 导出 PDF 同构验收
+- **引用体例**：顺序编码制 + `natbib`（`numbers,sort&compress`）+ `\upcite` 右上角上标，多引排序压缩；`hyperref` 强制 `hidelinks`
+- **排版与预检细节**：`[H]` 改 `[htbp]` 防大段留白；页数按赛事通知（无限制不设目标）；摘要与关键词同页硬约束、关键词全角空格分隔；环境预检优先 `pypandoc`
+- **轻量模式**：用户显式说「不调用 skill」时跳过阶段流程，仅保留重读赛题、数值互验、文献逐字段查证、不改写已有结论四项严谨性动作
+- **去 AI 化交付**：禁用词扫描 + 语义级改写，以独立对照 md（行号 + 整句改前/改后 + 理由，疑难句 A/B 两版）交用户确认后一次全落
+
+**完善（评分与质检）**
+
+- 评分补充高频扣分项与自检清单条目：探针/基线未真跑、数值不一致/表号混淆、图注过长、Word 与 PDF 页数/图数不同构、`[H]` 留白、`hyperref` 红框、空 author/date、页数不符通知
+- 参考文献候选入口补中文 DOI 著录；作者姓名逐字核对原名
+- 阶段七可复现性抽查：干净目录重跑至少 1 问，核对结果 JSON 的 md5 与图文件字节数；图引用核对兼容 `figures/final/` 与 `figures/png/` + `figures/pdf/` 双目录
+
+**可视化规范整体优化**
+
+- **字号与图幅预算**：「图幅预算」成为字号与高度的唯一出处——成品插入高度 ≤9 cm、缩放系数与印刷等效字号换算公式及算例；`FS_ANNOT` 提至 8.5 pt，`FS_*` 全部 ≥8.5 pt；尺寸统一 `FIG_FULL/FIG_TALL/FIG_SQUARE/FIG_HALF` 四档
+- **图内默认不加标题**（结论写进 LaTeX 图注），`plot_templates.py` 11 个函数标题改可选参数；新增图例优先级（系列 ≤5 直接标注，否则轴外下方，不压数据）
+- **选图决策表**：删除原「推荐图表类型」表，改为按分析任务分组的 15 类任务决策表（首选/备选/慎用/模板入口），统一图数、饼图/环形、瀑布图与桑基等冲突口径
+- **三维曲面模板**：改为 6.3×4.4 in、`S=1.3`（插 0.8 版心约 8.9 cm），z 轴标签竖排、colorbar 标题置顶，修复窄画布下的裁切与文字重叠
+- **色名统一**：低饱和称谓统一为钢蓝/暖沙/灰青/灰玫等，身份色与方向色不重名；补充语义色常量不占身份色序位的使用约定
+
+</details>
+
+<details>
+<summary><b>V3.4.1</b>（点击展开）</summary>
 
 **修复**
 

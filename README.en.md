@@ -7,11 +7,11 @@
 
 # Math Modeling Helper
 
-**Math modeling contest assistant · V3.4.1**
+**Math modeling contest assistant · V3.5.0**
 
 Problem analysis · Algorithm selection · Code implementation · Paper polishing — an end-to-end AI modeling skill from problem input to final paper
 
-![Version](https://img.shields.io/badge/version-V3.4.1-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/version-V3.5.0-2563eb?style=flat-square)
 ![License](https://img.shields.io/github/license/Escap1ng/math-modeling-skill?color=16a34a&style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Escap1ng/math-modeling-skill?color=f59e0b&style=flat-square)
 ![Last Commit](https://img.shields.io/github/last-commit/Escap1ng/math-modeling-skill?color=64748b&style=flat-square)
@@ -265,7 +265,36 @@ Problem_X_short_name/
 ## Changelog
 
 <details>
-<summary><b>V3.4.1</b> (current · click to expand)</summary>
+<summary><b>V3.5.0</b> (current · click to expand)</summary>
+
+**Added (contest-practice upgrades)**
+
+- **Default problem-analysis diagram**: now the three-column per-question layout (B091 style: stage inputs / core workflow / output distribution), with palette, two-line same-size cards, and a render-time gate that fails if any text leaves its card; the other four layouts stay as alternatives
+- **Assumptions as a numbered list by default**: 4–6 entries formatted as "**bold short label**: statement + rationale" using `enumerate`; the three-line table is now a fallback for genuinely multi-column cases
+- **Three-stage Word pipeline**: `make_word_tex.py` preprocessing → `pypandoc` conversion → `restyle_word.py` post-processing, with full code, three pitfalls (cross-references / `\bibitem` / `enumitem`), and a Word COM exported-PDF isomorphism check
+- **Citation style**: numeric sequential system + `natbib` (`numbers,sort&compress`) + `\upcite` superscript citations, with sorted and range-compressed multiple cites; `hyperref` must use `hidelinks`
+- **Layout & preflight details**: `[H]` → `[htbp]` to avoid large gaps; page count follows the contest notice (no target when unlimited); title/abstract/keywords same-page hard rule with full-width-space keyword separators; `pypandoc` preferred in environment preflight
+- **Lightweight mode**: when the user explicitly says not to invoke the skill, skip the staged workflow and keep only four rigor actions — re-read the problem statement, cross-validate key numbers, verify references field by field, and never rewrite existing numeric conclusions
+- **De-AI delivery**: banned-phrase scan + semantic rewrite, delivered as a standalone diff markdown (line number + full before/after + rationale, A/B versions for tricky sentences) for confirmation before applying
+
+**Improved (scoring & QA)**
+
+- Scoring adds high-frequency deduction items and checklist entries: unexecuted probes/baselines, numeric inconsistency or table-number mix-ups, overlong captions, Word-vs-PDF page/figure mismatch, `[H]` whitespace, `hyperref` red boxes, empty author/date, page-count notice mismatch
+- Reference candidate entry adds Chinese DOI fields; author names are checked verbatim against the original
+- Stage 7 reproducibility spot-check: rerun at least one question in a clean directory and compare result JSON md5 and figure byte sizes; figure-reference check supports both `figures/final/` and `figures/png/` + `figures/pdf/` layouts
+
+**Visualization standards overhaul**
+
+- **Font and figure-size budget**: the budget section becomes the single source for font size and height — final inserted height ≤9 cm, scaling factor and printed-equivalent font-size formula with worked example; `FS_ANNOT` raised to 8.5 pt and all `FS_*` ≥8.5 pt; sizes unified into `FIG_FULL/FIG_TALL/FIG_SQUARE/FIG_HALF`
+- **No in-figure titles by default** (conclusions go in the LaTeX caption); all 11 `plot_templates.py` functions take an optional title; new legend priority (≤5 series labeled directly at line/bar ends, otherwise outside below the axes, never covering data)
+- **Chart-selection decision table**: the old "recommended chart types" table is replaced by a 15-task table grouped by analysis task (first choice / alternatives / avoid / template entry), unifying figure-count, pie/donut, waterfall vs Sankey and related rules
+- **3D surface template**: resized to 6.3×4.4 in with `S=1.3` (≈8.9 cm when inserted at 0.8 text width), vertical z-axis label and top-mounted colorbar title, fixing clipping and text overlap on the narrow canvas
+- **Palette naming**: low-saturation names unified (steel blue / warm sand / slate teal / slate rose, etc.) so identity colors no longer share names with direction colors; semantic-color convention added (not part of the identity sequence)
+
+</details>
+
+<details>
+<summary><b>V3.4.1</b> (click to expand)</summary>
 
 **Fixed**
 
